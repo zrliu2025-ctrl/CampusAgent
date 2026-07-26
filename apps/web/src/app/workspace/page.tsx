@@ -86,7 +86,7 @@ interface ModelRouteSettings {
 const MODEL_PROVIDER_PRESETS: Record<ModelProvider, { label: string; baseUrl: string; model: string }> = {
   OPENAI: { label: "OpenAI", baseUrl: "https://api.openai.com/v1", model: "gpt-4.1-mini" },
   DEEPSEEK: { label: "DeepSeek", baseUrl: "https://api.deepseek.com", model: "deepseek-v4-flash" },
-  STEPFUN: { label: "阶跃星辰 StepFun", baseUrl: "https://api.stepfun.com/v1", model: "step-3.5-flash" },
+  STEPFUN: { label: "阶跃星辰 StepFun", baseUrl: "https://api.stepfun.com/v1", model: "step-3.7-flash" },
   CUSTOM: { label: "自定义 OpenAI 兼容服务", baseUrl: "", model: "" },
 };
 
@@ -143,7 +143,7 @@ function WorkspaceContent() {
   const [routeName, setRouteName] = useState("我的模型");
   const [routeProvider, setRouteProvider] = useState<ModelProvider>("STEPFUN");
   const [routeBaseUrl, setRouteBaseUrl] = useState("https://api.stepfun.com/v1");
-  const [routeModel, setRouteModel] = useState("step-3.5-flash");
+  const [routeModel, setRouteModel] = useState("step-3.7-flash");
   const [routeApiKey, setRouteApiKey] = useState("");
   const [routeBusy, setRouteBusy] = useState(false);
   const [routeMessage, setRouteMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);

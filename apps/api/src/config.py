@@ -75,7 +75,7 @@ class Settings(BaseSettings):
 
     # Model Gateway
     MODEL_GATEWAY_BASE_URL: str = "https://api.stepfun.com/v1"
-    MODEL_GATEWAY_MODEL: str = "step-3.5-flash"
+    MODEL_GATEWAY_MODEL: str = "step-3.7-flash"
     MODEL_GATEWAY_TIMEOUT_MS: int = 60000
     MODEL_GATEWAY_IS_EXTERNAL: bool = True
     MODEL_GATEWAY_API_KEY: SecretStr = SecretStr("")

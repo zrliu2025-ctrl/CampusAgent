@@ -1,0 +1,30 @@
+default_profile: step-3.7-flash
+profiles:
+  step-3.7-flash:
+    base_url: "https://api.stepfun.com/step_plan/v1"
+    api_key_env: "STEPFUN_API_KEY"
+    model: "step-3.7-flash"
+    temperature: 0.2
+    timeout_seconds: 45
+    max_retries: 2
+  step-router-v1:
+    base_url: "https://api.stepfun.com/step_plan/v1"
+    api_key_env: "STEPFUN_API_KEY"
+    model: "step-router-v1"
+    temperature: 0.2
+    timeout_seconds: 45
+    max_retries: 2
+  step-3.5-flash-2603:
+    base_url: "https://api.stepfun.com/step_plan/v1"
+    api_key_env: "STEPFUN_API_KEY"
+    model: "step-3.5-flash-2603"
+    temperature: 0.2
+    timeout_seconds: 45
+    max_retries: 2
+  step-3.5-flash:
+    base_url: "https://api.stepfun.com/step_plan/v1"
+    api_key_env: "STEPFUN_API_KEY"
+    model: "step-3.5-flash"
+    temperature: 0.2
+    timeout_seconds: 45
+    max_retries: 2

@@ -66,6 +66,9 @@ const CREATE_TEMPLATES: SceneTemplate[] = [
 ];
 const TEMPLATES: SceneTemplate[] = [REQUIRED_DORM_TASK, ...CREATE_TEMPLATES];
 const REQUIRED_TASK_STORAGE_KEY = "campusagent:dorm-required-task";
+const CONSENSUS_DEMO_URL =
+  process.env.NEXT_PUBLIC_CONSENSUS_DEMO_URL?.trim() ||
+  "http://127.0.0.1:8788/console";
 
 const REQUIRED_TASK_STATES: Record<RequiredTaskStatus, { label: string; note: string; action: string; progress: number; urgent?: boolean; complete?: boolean }> = {
   WAITING_INPUT: { label: "待表达需求", note: "请先确认个人授权范围并填写室友偏好", action: "立即办理", progress: 1 },
@@ -131,6 +134,7 @@ function ScenesContent() {
   const [selectedId, setSelectedId] = useState("");
   const [showDetail, setShowDetail] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
+  const [showDemo, setShowDemo] = useState(false);
   const [createStep, setCreateStep] = useState(1);
   const [templateKey, setTemplateKey] = useState(CREATE_TEMPLATES[0].key);
   const [createGroupId, setCreateGroupId] = useState("");
@@ -316,6 +320,17 @@ function ScenesContent() {
     return null;
   };
 
+  if (showDemo) {
+    return (
+      <section className="scene-demo-page" aria-label="同频点多人共识演示">
+        <header className="scene-demo-page-header">
+          <button type="button" onClick={() => setShowDemo(false)} aria-label="返回创建协作">←</button>
+        </header>
+        <div className="scene-demo-page-frame"><iframe src={CONSENSUS_DEMO_URL} title="同频点多人共识演示" /></div>
+      </section>
+    );
+  }
+
   return (
     <>
       <section className={`scene-hub scene-library scene-live-library has-required-task${showDetail ? " is-detail-open" : ""}`} aria-label="协作空间">
@@ -380,7 +395,7 @@ function ScenesContent() {
         <header><div><span>创建协作</span><h2>{createStep === 1 ? "选择内置场景" : createStep === 2 ? "选择所属群体" : createStep === 3 ? "设置参与规则" : "确认并保存草稿"}</h2></div><button type="button" onClick={() => setShowCreate(false)} aria-label="关闭创建协作空间">×</button></header>
         <div className="scene-create-progress" aria-label={`第 ${createStep} 步，共 4 步`}>{[1, 2, 3, 4].map((step) => <span key={step} className={step <= createStep ? "is-active" : ""} />)}</div>
         <div className="scene-create-content">
-          {createStep === 1 && <><p className="scene-create-lead">创建群体自主发起的协作。学校必办事项由相应部门统一发布，不在这里创建。</p><div className="scene-create-template-grid scene-built-in-grid">{CREATE_TEMPLATES.map((item) => <button key={item.key} type="button" className={templateKey === item.key ? "is-selected" : ""} onClick={() => chooseTemplate(item)}><span className={`scene-icon is-${item.tone}`}>{item.icon}</span><div><strong>{item.title}</strong><small>{item.description}</small></div><i>✓</i></button>)}</div><aside className="scene-create-note"><strong>为什么没有宿舍安排？</strong><p>新生宿舍属于学校统一下发的必办协作，学生无需也不能自行创建。</p></aside></>}
+          {createStep === 1 && <><p className="scene-create-lead">创建群体自主发起的协作。学校必办事项由相应部门统一发布，不在这里创建。</p><div className="scene-create-template-grid scene-built-in-grid">{CREATE_TEMPLATES.map((item) => <button key={item.key} type="button" className={templateKey === item.key ? "is-selected" : ""} onClick={() => chooseTemplate(item)}><span className={`scene-icon is-${item.tone}`}>{item.icon}</span><div><strong>{item.title}</strong><small>{item.description}</small></div><i>✓</i></button>)}</div><button className="scene-demo-launch" type="button" onClick={() => setShowDemo(true)}><span>演</span><div><strong>打开演示场景</strong><small>聚餐、寝约、梯议、班衡与安护 · 独立演示，不写入平台数据</small></div><i>→</i></button><aside className="scene-create-note"><strong>为什么没有宿舍安排？</strong><p>新生宿舍属于学校统一下发的必办协作，学生无需也不能自行创建。</p></aside></>}
           {createStep === 2 && <><div className="scene-create-group-list">{groups.map((group) => <button key={group.id} type="button" className={createGroupId === group.id ? "is-selected" : ""} onClick={() => setCreateGroupId(group.id)}><span>{groupIcon(group.type)}</span><div><strong>{group.name}</strong><small>{group.member_count}位成员 · {roleLabel(group.role ?? group.current_role)}</small></div><i>✓</i></button>)}</div><aside className="scene-create-note"><strong>协作与群体真实绑定</strong><p>创建后进入该群体的协作库，参与范围跟随当前有效成员关系。</p></aside></>}
           {createStep === 3 && <div className="scene-create-settings"><label><span>协作名称</span><input value={title} onChange={(event) => setTitle(event.target.value)} placeholder={`${createGroup?.name ?? "群体"} · ${createTemplate.title}`} /></label><label><span>截止时间</span><input type="datetime-local" value={deadline} onChange={(event) => setDeadline(event.target.value)} /></label>{createTemplate.key !== "dorm_dinner" && <label><span>{createTemplate.key === "time_poll" ? "候选时间（每行一项）" : "待认领任务（每行一项）"}</span><textarea rows={5} value={optionsText} onChange={(event) => setOptionsText(event.target.value)} /></label>}<label className="scene-agent-toggle"><span><strong>允许匿名提交</strong><small>负责人能看到谁已完成，但不能读取个人原始选择。</small></span><input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} /></label><label className="scene-agent-toggle"><span><strong>启用场景 Agent</strong><small>仅使用本次协作的加密提交生成聚合候选结果。</small></span><input type="checkbox" checked={agentEnabled} onChange={(event) => setAgentEnabled(event.target.checked)} /></label></div>}
           {createStep === 4 && <div className="scene-create-review"><span className={`scene-icon is-${createTemplate.tone}`}>{createTemplate.icon}</span><h3>{title.trim() || `${createGroup?.name ?? "群体"} · ${createTemplate.title}`}</h3><p>{createTemplate.description}</p><dl><div><dt>所属群体</dt><dd>{createGroup?.name}</dd></div><div><dt>参与范围</dt><dd>群体当前有效成员</dd></div><div><dt>截止时间</dt><dd>{deadline ? formatDeadline(new Date(deadline).toISOString()) : "暂未设置"}</dd></div><div><dt>结果确认</dt><dd>创建者最终确认</dd></div></dl><aside><strong>先保存草稿，再正式发布</strong><p>发布后成员才会收到参与邀请，重要结果仍由负责人最终确认。</p></aside></div>}
@@ -388,6 +403,7 @@ function ScenesContent() {
         </div>
         <footer><small>{createStep === 1 && createTemplate.demo ? "交互式场景演示" : `第 ${createStep} 步，共4步`}</small><div>{createStep > 1 && <button type="button" onClick={() => setCreateStep((step) => step - 1)}>上一步</button>}<button className="is-primary" type="submit" disabled={creating || (!createTemplate.demo && !createGroupId)}>{creating ? "保存中…" : createStep === 1 && createTemplate.demo ? "打开演示" : createStep === 4 ? "创建为草稿" : "继续"}</button></div></footer>
       </form></div>}
+
     </>
   );
 }

@@ -59,7 +59,7 @@ _STEPFUN_BASE_URL = "https://api.stepfun.com/v1"
 _MODEL_PROVIDER_DEFAULTS: dict[str, dict[str, str]] = {
     "OPENAI": {"name": "OpenAI", "base_url": "https://api.openai.com/v1", "model": "gpt-4.1-mini"},
     "DEEPSEEK": {"name": "DeepSeek", "base_url": "https://api.deepseek.com", "model": "deepseek-v4-flash"},
-    "STEPFUN": {"name": "阶跃星辰", "base_url": _STEPFUN_BASE_URL, "model": "step-3.5-flash"},
+    "STEPFUN": {"name": "阶跃星辰", "base_url": _STEPFUN_BASE_URL, "model": "step-3.7-flash"},
     "CUSTOM": {"name": "自定义服务", "base_url": "", "model": ""},
 }
 
