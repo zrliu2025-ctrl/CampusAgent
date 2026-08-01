@@ -10,6 +10,7 @@ import {
   type ConversationListItem,
 } from "@/lib/conversations";
 import { listContacts, type ContactItem } from "@/lib/contacts";
+import { DEFAULT_COMPETITION_DEMO, readCompetitionDemo, type CompetitionDemoJourney } from "@/lib/demoJourney";
 import { searchDirectory, type DirectoryUserResult } from "@/lib/directory";
 import { formatDate } from "@/lib/utils";
 
@@ -142,6 +143,7 @@ function ConversationsContent() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [organizationContext, setOrganizationContext] = useState<{ id: string; name: string } | null>(null);
+  const [demoJourney, setDemoJourney] = useState<CompetitionDemoJourney>(DEFAULT_COMPETITION_DEMO);
 
   const fetchConversations = useCallback(async () => {
     setLoading(true);
@@ -171,6 +173,13 @@ function ConversationsContent() {
   }, [fetchConversations, fetchContacts]);
 
   useEffect(() => {
+    const syncJourney = () => setDemoJourney(readCompetitionDemo());
+    syncJourney();
+    window.addEventListener("campusagent:competition-demo-change", syncJourney);
+    return () => window.removeEventListener("campusagent:competition-demo-change", syncJourney);
+  }, []);
+
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const organizationId = params.get("organization");
     const organizationName = params.get("name");
@@ -180,10 +189,66 @@ function ConversationsContent() {
     setShowCreate(true);
   }, []);
 
-  const notices = useMemo(
-    () => [...DEMO_NOTICES, ...conversations.map(conversationToNotice)],
-    [conversations],
-  );
+  const notices = useMemo(() => {
+    const journeyNotices: NoticeItem[] = [];
+    if (demoJourney.roomCreated) {
+      journeyNotices.push({
+        id: "demo-dorm-completed",
+        category: "collaboration",
+        source: "暨南大学住宿工作组",
+        title: "宿舍安排已确认，东9 T207 寝室群已建立",
+        summary: "四位同学已确认室友组合，学校完成必要审核；寝室公约和后续校园服务入口已经同步。",
+        original: "住宿工作组已确认本轮新生宿舍共识安排。系统只同步最终确认结果和必要住宿关系，不包含学生原始偏好、私人对话或心理健康信息。",
+        time: "刚刚",
+        priority: "important",
+        unread: true,
+        actionable: true,
+        status: "已完成",
+        audience: "仅相关寝室成员",
+        href: "/organizations?demo=dorm",
+        actionLabel: "进入寝室群",
+        icon: "舍",
+      });
+    } else if (demoJourney.dormStatus !== "WAITING_INPUT") {
+      journeyNotices.push({
+        id: "demo-dorm-progress",
+        category: "collaboration",
+        source: "新生宿舍共识安排",
+        title: "室友匹配有新的协作进展",
+        summary: "你的个人 Agent 已按授权参与协商。需要本人决定的新增条件和最终组合不会被自动接受。",
+        original: "本轮协作只交换本人确认的最小必要表达；学校和其他候选同学无法查看你的原始私人描述。",
+        time: "刚刚",
+        priority: "important",
+        unread: true,
+        actionable: true,
+        status: "协作中",
+        audience: "仅本人",
+        href: "/scenes/dormitory-match?demo=on",
+        actionLabel: "查看协作",
+        icon: "协",
+      });
+    }
+    if (demoJourney.certificateGenerated) {
+      journeyNotices.push({
+        id: "demo-certificate-generated",
+        category: "service",
+        source: "个人 Agent · 教务服务",
+        title: "在读证明演示文件已生成",
+        summary: "你已核对必要学籍字段并确认生成 PDF；该演示文件未提交至真实校园系统。",
+        original: "本任务使用姓名、学号、学院和在读状态生成带水印演示文件，没有读取个人对话、知识库或心理健康信息。",
+        time: "刚刚",
+        priority: "normal",
+        unread: true,
+        actionable: true,
+        status: "已生成",
+        audience: "仅本人",
+        href: "/workspace/tasks?task=certificate&demo=on",
+        actionLabel: "查看文件",
+        icon: "证",
+      });
+    }
+    return [...journeyNotices, ...DEMO_NOTICES, ...conversations.map(conversationToNotice)];
+  }, [conversations, demoJourney]);
 
   const filteredNotices = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();

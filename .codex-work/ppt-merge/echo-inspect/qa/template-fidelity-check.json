@@ -1,0 +1,13 @@
+{
+  "status": "pass",
+  "checkedAt": "2026-07-31T13:55:21.035Z",
+  "workspace": "/Users/moon/Workspaces/项目文件/01-echo/程序代码/CampusAgent/.codex-work/ppt-merge/echo-inspect",
+  "finalPptx": "/Users/moon/Workspaces/项目文件/01-echo/程序代码/CampusAgent/output/CampusAgent-参赛汇报-综合版.pptx",
+  "starterPptx": "/Users/moon/Workspaces/项目文件/01-echo/程序代码/CampusAgent/.codex-work/ppt-merge/echo-inspect/template-starter.pptx",
+  "mapPath": "/Users/moon/Workspaces/项目文件/01-echo/程序代码/CampusAgent/.codex-work/ppt-merge/template-frame-map.json",
+  "starterLayoutDir": "/Users/moon/Workspaces/项目文件/01-echo/程序代码/CampusAgent/.codex-work/ppt-merge/echo-inspect/template-starter-layout",
+  "finalLayoutDir": "/Users/moon/Workspaces/项目文件/01-echo/程序代码/CampusAgent/.codex-work/ppt-merge/final-layout",
+  "editDir": "/Users/moon/Workspaces/项目文件/01-echo/程序代码/CampusAgent/.codex-work/ppt-merge",
+  "issueCount": 0,
+  "issues": []
+}

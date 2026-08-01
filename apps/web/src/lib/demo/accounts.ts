@@ -31,7 +31,7 @@ export interface DemoAccount {
   key: string;
   email: string;
   display_name: string;
-  role: "SYSTEM_ADMIN" | "STUDENT";
+  role: "SYSTEM_ADMIN" | "TEACHER" | "STUDENT";
   description: string;
   /** Whether this account can log in (soft-deleted accounts cannot). */
   can_login: boolean;
@@ -45,6 +45,14 @@ export const DEMO_ACCOUNTS: readonly DemoAccount[] = [
     display_name: "演示管理员",
     role: "SYSTEM_ADMIN",
     description: "管理员 — 可访问管理后台与演示重置接口",
+    can_login: true,
+  },
+  {
+    key: "teacher",
+    email: "demo_teacher@example.com",
+    display_name: "陈老师",
+    role: "TEACHER",
+    description: "教师用户 — 课程管理、学生支持与协作调解",
     can_login: true,
   },
   {

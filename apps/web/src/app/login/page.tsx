@@ -38,7 +38,7 @@ export default function LoginPage() {
         : normalizedAccount;
       const result = await login({ email: loginEmail, password });
       if (result.success) {
-        router.push('/');
+        router.push(result.data?.global_role === 'TEACHER' ? '/teacher' : '/');
       } else {
         setError(result.error?.message ?? '登录失败');
       }
@@ -432,7 +432,7 @@ function DemoAccountPicker({
       <ul className="demo-account-list">
         {DEMO_ACCOUNTS.map((account) => {
           const isSelected = account.key === selectedKey;
-          const roleLabel = account.role === 'SYSTEM_ADMIN' ? '校务' : '学生';
+          const roleLabel = account.role === 'SYSTEM_ADMIN' ? '校务' : account.role === 'TEACHER' ? '教师' : '学生';
           return (
             <li key={account.key}>
               <button
@@ -443,7 +443,7 @@ function DemoAccountPicker({
                 className="demo-account-button"
               >
                 <span className={`demo-avatar demo-avatar-${account.key}`} aria-hidden="true">
-                  {account.key === 'admin' ? '管' : account.key === 'deleted' ? '停' : account.display_name.slice(0, 1)}
+                  {account.key === 'admin' ? '管' : account.key === 'teacher' ? '师' : account.key === 'deleted' ? '停' : account.display_name.slice(0, 1)}
                 </span>
                 <span className="demo-person-name">{account.display_name}</span>
                 <span className="demo-person-role">{account.can_login ? roleLabel : '已停用'}</span>
@@ -457,7 +457,7 @@ function DemoAccountPicker({
           <>
             <span className="demo-detail-icon" aria-hidden="true">→</span>
             <span>
-              <strong>{selectedAccount.display_name} · {selectedAccount.role === 'SYSTEM_ADMIN' ? '学校管理员' : '在校学生'}</strong>
+              <strong>{selectedAccount.display_name} · {selectedAccount.role === 'SYSTEM_ADMIN' ? '学校管理员' : selectedAccount.role === 'TEACHER' ? '任课教师' : '在校学生'}</strong>
               <small>{selectedAccount.description}，已为你填入演示账号。</small>
             </span>
           </>

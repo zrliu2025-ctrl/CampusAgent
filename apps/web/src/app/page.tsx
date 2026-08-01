@@ -7,6 +7,14 @@ import { AppShell } from "@/components/app/AppShell";
 import { useAuth } from "@/lib/auth";
 import { apiGet } from "@/lib/api/client";
 import type { AgentSummary, ConversationSummary, SceneSummary } from "@/lib/api/types";
+import {
+  competitionDemoProgress,
+  DEFAULT_COMPETITION_DEMO,
+  readCompetitionDemo,
+  resetCompetitionDemo,
+  updateCompetitionDemo,
+  type CompetitionDemoJourney,
+} from "@/lib/demoJourney";
 import { useAsync } from "@/lib/useAsync";
 
 interface ConversationListResponse {
@@ -24,8 +32,7 @@ interface AgentListResponse {
   total: number;
 }
 
-type RequiredTaskStatus = "WAITING_INPUT" | "WAITING_INTENT_CONFIRM" | "WAITING_MATCH" | "NEGOTIATING" | "ACTION_REQUIRED" | "CONFIRMING" | "REMATCH_REQUIRED" | "SCHOOL_REVIEW" | "COMPLETED";
-const REQUIRED_TASK_STORAGE_KEY = "campusagent:dorm-required-task";
+type RequiredTaskStatus = CompetitionDemoJourney["dormStatus"];
 const REQUIRED_TASK_HOME_STATE: Record<RequiredTaskStatus, { label: string; action: string; note: string; urgent?: boolean; complete?: boolean }> = {
   WAITING_INPUT: { label: "待表达需求", action: "立即办理", note: "确认授权范围并填写室友偏好" },
   WAITING_INTENT_CONFIRM: { label: "待本人确认", action: "继续确认", note: "确认 Agent 对个人需求的理解", urgent: true },
@@ -80,14 +87,16 @@ function CapabilityTags({ items }: { items: string[] }) {
 
 function HomeContent() {
   const { user } = useAuth();
-  const [requiredTaskStatus, setRequiredTaskStatus] = useState<RequiredTaskStatus>("WAITING_INPUT");
+  const [journey, setJourney] = useState<CompetitionDemoJourney>(DEFAULT_COMPETITION_DEMO);
   useEffect(() => {
-    try {
-      const stored = JSON.parse(window.localStorage.getItem(REQUIRED_TASK_STORAGE_KEY) || "null") as { status?: RequiredTaskStatus } | null;
-      if (stored?.status && REQUIRED_TASK_HOME_STATE[stored.status]) setRequiredTaskStatus(stored.status);
-    } catch {
-      setRequiredTaskStatus("WAITING_INPUT");
-    }
+    const syncJourney = () => setJourney(readCompetitionDemo());
+    syncJourney();
+    window.addEventListener("storage", syncJourney);
+    window.addEventListener("campusagent:competition-demo-change", syncJourney);
+    return () => {
+      window.removeEventListener("storage", syncJourney);
+      window.removeEventListener("campusagent:competition-demo-change", syncJourney);
+    };
   }, []);
   const { data: conversationData, loading: convLoading } = useAsync<ConversationListResponse>(
     async () => apiGet("/conversations", { page_size: "5" }),
@@ -115,7 +124,18 @@ function HomeContent() {
   const todayLabel = new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "long" }).format(new Date());
   const latestConversation = conversations[0];
   const activeScene = scenes[0];
-  const requiredTask = REQUIRED_TASK_HOME_STATE[requiredTaskStatus];
+  const requiredTask = REQUIRED_TASK_HOME_STATE[journey.dormStatus];
+  const demoProgress = competitionDemoProgress(journey);
+  const demoSteps = [
+    { title: "问个人 Agent", note: "明确今天的目标", href: "/workspace?demo=on" },
+    { title: "生成在读证明", note: "核对数据并确认", href: "/workspace/tasks?task=certificate&demo=on" },
+    { title: "表达室友需求", note: "逐条设置协商边界", href: "/scenes/dormitory-match?demo=on" },
+    { title: "多 Agent 协商", note: "等待成员并形成方案", href: "/scenes/dormitory-match?demo=on" },
+    { title: "进入寝室群", note: "结果回流组织关系", href: "/organizations?demo=dorm" },
+  ];
+  const nextDemoStep = demoSteps[Math.min(demoProgress, demoSteps.length - 1)];
+  const startDemo = () => setJourney(updateCompetitionDemo({ started: true }));
+  const resetDemo = () => setJourney(resetCompetitionDemo());
 
   return (
     <div className="campus-home campus-home-rich">
@@ -140,8 +160,42 @@ function HomeContent() {
             <Link href="/scenes"><strong>{sceneLoading ? "—" : scenes.length}</strong><span>进行中协作</span></Link>
             <Link href="/agents"><strong>{agents.length || "—"}</strong><span>可用 Agent</span></Link>
           </div>
-          <Link href="/agents" className="campus-talk-agent">和我的 Agent 对话 <HomeIcon name="arrow" /></Link>
+          <Link href="/workspace" className="campus-talk-agent">和我的 Agent 对话 <HomeIcon name="arrow" /></Link>
         </div>
+      </section>
+
+      <section className={`competition-demo-journey${journey.started ? " is-started" : ""}${demoProgress === demoSteps.length ? " is-complete" : ""}`} aria-labelledby="competition-demo-title">
+        <header>
+          <div>
+            <span>比赛演示主线 · 入学第一周</span>
+            <h2 id="competition-demo-title">{journey.started ? `已经完成 ${demoProgress}/${demoSteps.length} 个关键环节` : "跟随 Alice 完成一条真实校园主线"}</h2>
+            <p>从个人需求、校园办事到多 Agent 协商，所有结果连续回流到同一个学生的校园关系中。</p>
+          </div>
+          <div className="competition-demo-actions">
+            {journey.started && <button type="button" onClick={resetDemo}>重置演示</button>}
+            {!journey.started ? (
+              <button className="is-primary" type="button" onClick={startDemo}>开始比赛演示 <HomeIcon name="arrow" /></button>
+            ) : (
+              <Link className="is-primary" href={demoProgress === demoSteps.length ? "/organizations?demo=dorm" : nextDemoStep.href}>
+                {demoProgress === demoSteps.length ? "查看完整结果" : `继续：${nextDemoStep.title}`} <HomeIcon name="arrow" />
+              </Link>
+            )}
+          </div>
+        </header>
+        <ol>
+          {demoSteps.map((step, index) => (
+            <li key={step.title} className={index < demoProgress ? "is-done" : index === demoProgress ? "is-current" : ""}>
+              <Link href={step.href} onClick={() => !journey.started && startDemo()}>
+                <span>{index < demoProgress ? "✓" : index + 1}</span>
+                <div><strong>{step.title}</strong><small>{index < demoProgress ? "已完成" : step.note}</small></div>
+              </Link>
+            </li>
+          ))}
+        </ol>
+        <footer>
+          <span><HomeIcon name="shield" />比赛演示也遵守真实权限边界</span>
+          <small>学生控制个人表达，Agent 只使用本次授权数据，学校只确认必要结果。</small>
+        </footer>
       </section>
 
       <section className={`campus-required-task${requiredTask.urgent ? " is-urgent" : ""}${requiredTask.complete ? " is-complete" : ""}`} aria-labelledby="home-required-dorm-title">
@@ -149,6 +203,13 @@ function HomeContent() {
         <div><small>新生必办 · 暨南大学住宿工作组</small><h2 id="home-required-dorm-title">新生宿舍共识安排</h2><p>{requiredTask.note}</p></div>
         <dl><div><dt>当前状态</dt><dd>{requiredTask.label}</dd></div><div><dt>截止时间</dt><dd>8月20日 18:00</dd></div></dl>
         <Link href="/scenes/dormitory-match">{requiredTask.action}<HomeIcon name="arrow" /></Link>
+      </section>
+
+      <section className="student-voice-invite-home" aria-labelledby="student-voice-home-title">
+        <span className="student-voice-home-icon"><HomeIcon name="people" /><i>声</i></span>
+        <div><small>待我确认 · 人工智能2026级1班</small><h2 id="student-voice-home-title">Agent心声洽谈会</h2><p>让个人Agent代表你表达课程、生活或支持需求；是否参加、如何表达都由你决定。</p></div>
+        <dl><div><dt>确认截止</dt><dd>今天 17:30</dd></div><div><dt>洽谈时间</dt><dd>今天 18:00</dd></div></dl>
+        <Link href="/scenes/voice-meeting">查看并确认 <HomeIcon name="arrow" /></Link>
       </section>
 
       <header className="campus-capabilities-heading">
@@ -164,14 +225,14 @@ function HomeContent() {
           <header>
             <span className="campus-capability-icon"><HomeIcon name="home" /></span>
             <div><span>个人工作台</span><h2 id="workspace-title">管理属于你的校园一天</h2></div>
-            <Link href="/agents" aria-label="进入个人工作台"><HomeIcon name="arrow" /></Link>
+            <Link href="/workspace" aria-label="进入个人工作台"><HomeIcon name="arrow" /></Link>
           </header>
           <p>个人 Agent 理解你的安排与授权范围，帮你梳理课程、信息和任务，但不会替你作出重要决定。</p>
           <div className="campus-workspace-tools">
             <Link href="/agents"><HomeIcon name="agent" /><span><strong>个人 Agent</strong><small>能力、记忆与授权</small></span></Link>
-            <Link href="/conversations"><HomeIcon name="message" /><span><strong>与 Agent 对话</strong><small>表达需求和想法</small></span></Link>
+            <Link href="/workspace"><HomeIcon name="message" /><span><strong>与 Agent 对话</strong><small>表达需求和想法</small></span></Link>
             <Link href="/organizations"><HomeIcon name="book" /><span><strong>课程与成绩</strong><small>课程信息集中查看</small></span></Link>
-            <Link href="/agents"><HomeIcon name="task" /><span><strong>安排 Agent 干活</strong><small>提交任务并最终确认</small></span></Link>
+            <Link href="/workspace/tasks"><HomeIcon name="task" /><span><strong>安排 Agent 干活</strong><small>提交任务并最终确认</small></span></Link>
           </div>
           <div className="campus-daily-strip">
             <div><HomeIcon name="spark" /><span><small>每日简报</small><strong>{unreadCount > 0 ? `${unreadCount} 条重要消息待查看` : "今天暂无紧急消息"}</strong></span></div>

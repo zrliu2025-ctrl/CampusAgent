@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { useAuth, useIsAdmin } from "@/lib/auth";
+import { useAuth, useIsAdmin, useIsTeacher } from "@/lib/auth";
 
 interface NavItem {
   href: string;
@@ -26,6 +26,16 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "管理", icon: "settings", adminOnly: true },
 ];
 
+const TEACHER_NAV_ITEMS: NavItem[] = [
+  { href: "/teacher", label: "教师首页", icon: "home" },
+  { href: "/teacher/courses", label: "课程与班级", icon: "service" },
+  { href: "/teacher/collaboration", label: "协作与调解", icon: "scene" },
+  { href: "/teacher/tasks", label: "通知与任务", icon: "message" },
+  { href: "/teacher/agent", label: "教师 Agent", icon: "agent" },
+  { href: "/teacher/care", label: "心理关怀", icon: "privacy" },
+  { href: "/teacher/settings", label: "设置与审计", icon: "settings" },
+];
+
 function NavIcon({ name }: { name: NavIconName }) {
   const paths: Record<NavIconName, ReactNode> = {
     home: <><path d="M3.5 9.2 10 3.8l6.5 5.4" /><path d="M5.5 8.2v8h9v-8M8.2 16.2v-5h3.6v5" /></>,
@@ -44,8 +54,11 @@ export function NavRail() {
   const pathname = usePathname();
   const { user } = useAuth();
   const isAdmin = useIsAdmin();
+  const isTeacher = useIsTeacher();
 
-  const items = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
+  const items = isTeacher
+    ? TEACHER_NAV_ITEMS
+    : NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
 
   return (
     <nav className="campus-nav-rail" aria-label="主导航">
@@ -60,10 +73,10 @@ export function NavRail() {
         />
         <span>CampusAgent</span>
       </div>
-      <p className="campus-nav-section-label">我的校园</p>
+      <p className="campus-nav-section-label">{isTeacher ? "教学与学生支持" : "我的校园"}</p>
       <div className="campus-nav-list">
       {items.map((item) => {
-        const isActive = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
+        const isActive = pathname === item.href || (!["/", "/teacher"].includes(item.href) && pathname.startsWith(`${item.href}/`));
         return (
           <Link
             key={item.href}
@@ -76,22 +89,22 @@ export function NavRail() {
           </Link>
         );
       })}
-        <Link
+        {!isTeacher && <Link
           href="/settings"
           className={`campus-nav-link campus-mobile-settings${pathname.startsWith("/settings") ? " is-active" : ""}`}
           aria-current={pathname.startsWith("/settings") ? "page" : undefined}
         >
           <NavIcon name="settings" />
           <span>设置与安全</span>
-        </Link>
+        </Link>}
       </div>
       {user && (
         <div className="campus-nav-user">
           <span className="campus-user-avatar" aria-hidden="true">{user.display_name.slice(0, 1)}</span>
           <span className="campus-nav-user-copy"><small>当前登录</small><strong>{user.display_name}</strong></span>
           <Link
-            href="/settings"
-            className={`campus-user-settings${pathname.startsWith("/settings") ? " is-active" : ""}`}
+            href={isTeacher ? "/teacher/settings" : "/settings"}
+            className={`campus-user-settings${(isTeacher ? pathname.startsWith("/teacher/settings") : pathname.startsWith("/settings")) ? " is-active" : ""}`}
             aria-label="设置与安全"
             title="设置与安全"
           >

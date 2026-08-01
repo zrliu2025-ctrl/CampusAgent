@@ -21,9 +21,11 @@ from src.demo.data import (
     DEMO_PASSWORD,
     DEMO_SCENE_IDEMPOTENCY_KEY,
     DEMO_USERS,
+    DEMO_WORKSPACE_THREADS,
     demo_emails,
 )
 from src.demo.seed import seed_demo
+from src.modules.agents.models import WorkspaceMessage, WorkspaceThread
 from src.modules.conversations.models import Conversation
 from src.modules.scenes.models import SceneInstance
 from src.modules.scenes.plugins import DormDinnerPlugin
@@ -89,6 +91,21 @@ class TestSeedCreatesData:
         ).scalars().all()
         assert len(instances) == 1
 
+    def test_seed_creates_workspace_demo_queries(self, test_db_session: Session) -> None:
+        summary = seed_demo(test_db_session)
+        assert summary["workspace_threads_created"] == len(DEMO_WORKSPACE_THREADS)
+
+        alice = test_db_session.execute(
+            select(User).where(User.email == "demo_alice@example.com")
+        ).scalar_one()
+        threads = test_db_session.execute(
+            select(WorkspaceThread).where(WorkspaceThread.owner_user_id == alice.id)
+        ).scalars().all()
+        assert {thread.title for thread in threads} == {
+            thread.title for thread in DEMO_WORKSPACE_THREADS
+        }
+        assert test_db_session.query(WorkspaceMessage).count() >= 8
+
 
 class TestSeedIdempotency:
     """Second seed does not duplicate data."""
@@ -115,6 +132,12 @@ class TestSeedIdempotency:
         seed_demo(test_db_session)
         summary2 = seed_demo(test_db_session)
         assert summary2["scenes_created"] == 0
+
+    def test_second_seed_no_new_workspace_queries(self, test_db_session: Session) -> None:
+        seed_demo(test_db_session)
+        summary2 = seed_demo(test_db_session)
+        assert summary2["workspace_threads_created"] == 0
+        assert summary2["workspace_messages_created"] == 0
 
     def test_third_seed_still_idempotent(self, test_db_session: Session) -> None:
         """Running seed three times remains stable."""
@@ -176,6 +199,8 @@ class TestSummaryStability:
         expected_keys = {
             "users_created",
             "users_updated",
+            "workspace_threads_created",
+            "workspace_messages_created",
             "organizations_created",
             "memberships_created",
             "conversations_created",

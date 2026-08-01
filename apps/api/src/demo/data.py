@@ -53,6 +53,7 @@ class DemoUser:
 
 
 _ROLE_SYSTEM_ADMIN = "SYSTEM_ADMIN"
+_ROLE_TEACHER = "TEACHER"
 _ROLE_STUDENT = "STUDENT"
 _STATUS_ACTIVE = "ACTIVE"
 _STATUS_DELETED = "DELETED"
@@ -67,6 +68,18 @@ DEMO_ADMIN = DemoUser(
     global_role=_ROLE_SYSTEM_ADMIN,
     status=_STATUS_ACTIVE,
     bio="Demo lab administrator (fictional).",
+)
+
+DEMO_TEACHER = DemoUser(
+    key="teacher",
+    email=_demo_email("demo_teacher"),
+    display_name="陈老师",
+    student_no="T20260001",
+    major_name="信息科学技术学院",
+    enrollment_year=2020,
+    global_role=_ROLE_TEACHER,
+    status=_STATUS_ACTIVE,
+    bio="人工智能课程教师与新生指导教师（虚构演示账号）。",
 )
 
 DEMO_ALICE = DemoUser(
@@ -120,6 +133,7 @@ DEMO_DELETED = DemoUser(
 
 DEMO_USERS: list[DemoUser] = [
     DEMO_ADMIN,
+    DEMO_TEACHER,
     DEMO_ALICE,
     DEMO_BOB,
     DEMO_CAROL,
@@ -344,6 +358,9 @@ DEMO_MEMBERSHIPS: list[DemoMembership] = [
     DemoMembership(user_key="admin", org_key="club", role="ADMIN"),
     DemoMembership(user_key="admin", org_key="course", role="ADMIN"),
     DemoMembership(user_key="admin", org_key="dorm", role="ADMIN"),
+    DemoMembership(user_key="teacher", org_key="school", role="MEMBER"),
+    DemoMembership(user_key="teacher", org_key="course", role="ADMIN"),
+    DemoMembership(user_key="teacher", org_key="project", role="MEMBER"),
     DemoMembership(user_key="alice", org_key="project", role="OWNER"),
     DemoMembership(user_key="alice", org_key="lab", role="OWNER"),
     DemoMembership(user_key="alice", org_key="school", role="MEMBER"),
@@ -388,6 +405,83 @@ DEMO_MESSAGES: list[dict[str, Any]] = [
         "content": "Me too. Submitting mine next.",
     },
 ]
+
+
+@dataclass(frozen=True)
+class DemoWorkspaceThread:
+    """A pre-filled, owner-only personal Agent conversation for demos."""
+
+    title: str
+    messages: tuple[tuple[str, str], ...]
+
+
+# These conversations let presenters demonstrate several campus queries without
+# depending on an external model call. They are still stored with the same
+# field-level encryption and owner-only access rules as ordinary workspace chat.
+DEMO_WORKSPACE_THREADS: tuple[DemoWorkspaceThread, ...] = (
+    DemoWorkspaceThread(
+        title="明天课程与教室查询",
+        messages=(
+            ("user", "帮我查一下明天有哪些课程，分别在什么时间和教室？"),
+            (
+                "assistant",
+                "明天有两节课：\n"
+                "1. 08:30–10:10《人工智能导论》，教学楼 N520；\n"
+                "2. 14:00–15:40《高等数学》，教学楼 A305。\n\n"
+                "两节课之间时间充足。建议提前 10 分钟到教室；课程信息以教务系统最终发布为准。",
+            ),
+            ("user", "帮我把需要提前准备的内容也整理一下。"),
+            (
+                "assistant",
+                "已整理：上午课程带上电脑并预习搜索算法章节；下午课程复习极限与连续性。"
+                "我可以继续帮你生成复习清单，但不会替你修改正式课表。",
+            ),
+        ),
+    ),
+    DemoWorkspaceThread(
+        title="学院通知重点整理",
+        messages=(
+            ("user", "最近学院通知比较多，帮我提炼和我有关的重点。"),
+            (
+                "assistant",
+                "与你相关的通知有 3 项：\n"
+                "• 迎新讲座：周五 15:00，图书馆报告厅，无需报名；\n"
+                "• 实验室安全培训：本周日 20:00 前完成线上学习，属于必办；\n"
+                "• 学生创新项目申报：下周三截止，可自愿参加。\n\n"
+                "优先处理安全培训，其余两项我可以加入你的个人日程。",
+            ),
+        ),
+    ),
+    DemoWorkspaceThread(
+        title="校园卡补办流程",
+        messages=(
+            ("user", "我的校园卡找不到了，应该怎么挂失和补办？"),
+            (
+                "assistant",
+                "建议先完成临时挂失，避免卡内余额被使用。补办流程是：\n"
+                "1. 在校园卡服务中提交挂失；\n"
+                "2. 携带本人有效身份证明前往校园卡服务中心；\n"
+                "3. 核对信息并缴纳补卡费用；\n"
+                "4. 领取新卡后确认门禁和消费功能。\n\n"
+                "挂失和缴费属于重要操作，我只提供入口与材料说明，提交前仍需要你本人确认。",
+            ),
+        ),
+    ),
+    DemoWorkspaceThread(
+        title="本周学习与事务安排",
+        messages=(
+            ("user", "这周课程任务和校园事务有点多，帮我排一个可执行的计划。"),
+            (
+                "assistant",
+                "我按截止时间和精力分成三段：\n"
+                "• 今天：完成实验室安全培训，预计 30 分钟；\n"
+                "• 周四：整理人工智能课程作业，预留 90 分钟；\n"
+                "• 周五：参加迎新讲座，会后用 20 分钟记录重点。\n\n"
+                "每天只安排一个主要任务，并保留机动时间。需要执行的校园事务可进一步创建为 Agent 任务。",
+            ),
+        ),
+    ),
+)
 
 
 # Demo private preferences for the dorm-dinner scene.

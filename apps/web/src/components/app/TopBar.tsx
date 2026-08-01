@@ -9,7 +9,15 @@ export function TopBar() {
   const { user, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const sectionTitle = pathname === "/"
+  const sectionTitle = pathname.startsWith("/teacher/agent")
+    ? "教师 Agent"
+    : pathname.startsWith("/teacher/care/voice-meeting")
+      ? "Agent心声洽谈会"
+    : pathname.startsWith("/teacher/care")
+      ? "心理关怀"
+    : pathname.startsWith("/teacher")
+      ? "教师工作台"
+    : pathname === "/"
     ? "首页"
     : pathname.startsWith("/workspace/tasks")
       ? "Agent 任务"
@@ -17,8 +25,10 @@ export function TopBar() {
       ? "个人工作台"
     : pathname.startsWith("/conversations")
       ? "消息与通知"
-      : pathname.startsWith("/organizations") || pathname.startsWith("/contacts")
+    : pathname.startsWith("/organizations") || pathname.startsWith("/contacts")
         ? "组织与群体"
+        : pathname.startsWith("/scenes/voice-meeting")
+          ? "Agent心声洽谈会"
         : pathname.startsWith("/scenes")
           ? "协作空间"
           : pathname.startsWith("/agents")
@@ -35,6 +45,11 @@ export function TopBar() {
     await logout();
     router.push("/login");
   };
+  const roleLabel = user?.global_role === "TEACHER"
+    ? "教师"
+    : user?.global_role === "STUDENT"
+      ? "学生"
+      : user?.global_role;
 
   return (
     <header className="campus-topbar">
@@ -51,7 +66,7 @@ export function TopBar() {
             </span>
             {user.global_role && (
               <StatusBadge
-                label={user.global_role}
+                label={roleLabel || user.global_role}
                 variant={user.global_role.toUpperCase().includes("ADMIN") ? "danger" : "info"}
               />
             )}

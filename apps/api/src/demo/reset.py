@@ -22,7 +22,7 @@ from sqlalchemy.engine import CursorResult
 from sqlalchemy.orm import Session
 
 from ..config import Settings
-from ..modules.agents.models import Agent, AgentRun
+from ..modules.agents.models import Agent, AgentRun, WorkspaceMessage, WorkspaceThread
 from ..modules.audit.models import AuditLog
 from ..modules.auth.models import AuthSession, RefreshToken
 from ..modules.contacts.models import ContactRelationship
@@ -269,6 +269,22 @@ def reset_demo(session: Session, settings: Settings) -> dict[str, Any]:
 
     # 5. Agent runs and agents owned by demo users.
     if demo_user_ids:
+        demo_thread_ids = list(
+            session.execute(
+                select(WorkspaceThread.id).where(
+                    WorkspaceThread.owner_user_id.in_(demo_user_ids)
+                )
+            ).scalars().all()
+        )
+        if demo_thread_ids:
+            session.execute(
+                delete(WorkspaceMessage).where(
+                    WorkspaceMessage.thread_id.in_(demo_thread_ids)
+                )
+            )
+            session.execute(
+                delete(WorkspaceThread).where(WorkspaceThread.id.in_(demo_thread_ids))
+            )
         session.execute(delete(AgentRun).where(AgentRun.actor_user_id.in_(demo_user_ids)))
         session.execute(delete(Agent).where(Agent.owner_user_id.in_(demo_user_ids)))
 

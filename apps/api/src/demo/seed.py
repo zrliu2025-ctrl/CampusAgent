@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import logging
 from contextlib import suppress
+from datetime import timedelta
 from typing import Any
 from uuid import UUID
 
@@ -32,6 +33,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db.time import utc_now
+from ..modules.agents.models import (
+    WorkspaceMessage,
+    WorkspaceMessageRole,
+    WorkspaceThread,
+)
 from ..modules.auth.passwords import hash_password
 from ..modules.conversations.models import (
     Conversation,
@@ -43,6 +49,7 @@ from ..modules.conversations.models import (
     ParticipantType,
     SenderType,
 )
+from ..modules.memories.encryption import get_encryption_service
 from ..modules.organizations.models import (
     Organization,
     OrganizationMembership,
@@ -69,6 +76,7 @@ from .data import (
     DEMO_SCENE_PARTICIPANT_KEYS,
     DEMO_USERS,
     DEMO_VOTES,
+    DEMO_WORKSPACE_THREADS,
 )
 
 logger = logging.getLogger("campus_agent.demo.seed")
@@ -152,6 +160,58 @@ def _seed_users(session: Session) -> tuple[dict[str, User], dict[str, int]]:
 
     session.flush()
     return users, {"users_created": created, "users_updated": updated}
+
+
+def _seed_workspace_threads(session: Session, users: dict[str, User]) -> dict[str, int]:
+    """Create encrypted, owner-only example queries for Alice's workbench."""
+    owner = users["alice"]
+    encryption = get_encryption_service()
+    threads_created = 0
+    messages_created = 0
+    now = utc_now()
+
+    for index, demo_thread in enumerate(DEMO_WORKSPACE_THREADS):
+        existing = session.execute(
+            select(WorkspaceThread).where(
+                WorkspaceThread.owner_user_id == owner.id,
+                WorkspaceThread.title == demo_thread.title,
+            )
+        ).scalar_one_or_none()
+        if existing is not None:
+            continue
+
+        updated_at = now - timedelta(hours=index + 1)
+        thread = WorkspaceThread(
+            owner_user_id=owner.id,
+            title=demo_thread.title,
+            created_at=updated_at - timedelta(minutes=20),
+            updated_at=updated_at,
+        )
+        session.add(thread)
+        session.flush()
+
+        for message_index, (role, content) in enumerate(demo_thread.messages):
+            session.add(
+                WorkspaceMessage(
+                    thread_id=thread.id,
+                    role=(
+                        WorkspaceMessageRole.ASSISTANT.value
+                        if role == "assistant"
+                        else WorkspaceMessageRole.USER.value
+                    ),
+                    content_encrypted=encryption.encrypt(content),
+                    encryption_key_version=encryption.key_version,
+                    created_at=thread.created_at + timedelta(minutes=message_index * 3),
+                )
+            )
+            messages_created += 1
+        threads_created += 1
+
+    session.flush()
+    return {
+        "workspace_threads_created": threads_created,
+        "workspace_messages_created": messages_created,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -457,6 +517,7 @@ def seed_demo(session: Session) -> dict[str, Any]:
         - scenes_created, votes_created, preferences_created
     """
     users, user_counts = _seed_users(session)
+    workspace_counts = _seed_workspace_threads(session, users)
     orgs, org_counts = _seed_organizations(session, users)
     member_counts = _seed_memberships(session, users, orgs)
     conversation, conv_counts = _seed_conversation(session, users)
@@ -465,6 +526,8 @@ def seed_demo(session: Session) -> dict[str, Any]:
     summary: dict[str, Any] = {
         "users_created": user_counts["users_created"],
         "users_updated": user_counts["users_updated"],
+        "workspace_threads_created": workspace_counts["workspace_threads_created"],
+        "workspace_messages_created": workspace_counts["workspace_messages_created"],
         "organizations_created": org_counts["organizations_created"],
         "memberships_created": member_counts["memberships_created"],
         "conversations_created": conv_counts["conversations_created"],

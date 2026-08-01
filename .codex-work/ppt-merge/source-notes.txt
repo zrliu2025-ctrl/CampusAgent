@@ -1,0 +1,4 @@
+Source deck: CampusAgent-echo-v3.pptx, supplied by the user.
+Secondary deck: CampusAgent_PPT_v5.pdf, supplied by the user.
+Project grounding: local CampusAgent repository README.md, docs/product/PROJECT_OVERVIEW.md, docs/product/MVP_SCOPE.md and source modules.
+No internet research or externally sourced claims/assets were used.

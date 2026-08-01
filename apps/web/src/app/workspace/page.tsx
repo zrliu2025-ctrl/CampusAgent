@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AppShell } from "@/components/app/AppShell";
 import { apiDelete, apiGet, apiPatch, apiPost, isApiError } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
+import { updateCompetitionDemo } from "@/lib/demoJourney";
+import { CompanionWorkspace } from "./CompanionWorkspace";
 
 interface ChatMessage {
   id: string;
@@ -28,6 +31,13 @@ const QUICK_PROMPTS = [
   { icon: "问", title: "解释办事流程", detail: "先了解步骤和注意事项", prompt: "我想办理一项校园事务，请先告诉我常见流程、需要准备什么，以及哪些步骤需要我确认。" },
   { icon: "材", title: "整理材料清单", detail: "避免申请材料遗漏", prompt: "请帮我整理校园申请常用的材料清单，并提醒我不要在对话里发送敏感证件信息。" },
 ];
+
+const DEMO_QUERY_THREAD_TITLES = new Set([
+  "明天课程与教室查询",
+  "学院通知重点整理",
+  "校园卡补办流程",
+  "本周学习与事务安排",
+]);
 
 interface WorkspaceChatResponse {
   thread_id: string;
@@ -124,6 +134,8 @@ const INITIAL_MESSAGE: ChatMessage = {
   text: "你好，我是你的个人 Agent。你可以直接告诉我想查什么、办什么，或者希望我帮你安排什么。",
 };
 
+const COMPETITION_DEMO_PROMPT = "我刚入学，需要准备学生优惠认证材料，还没有确定室友，今天应该先做什么？";
+
 function WorkspaceContent() {
   const { user } = useAuth();
   const chatScrollRef = useRef<HTMLDivElement>(null);
@@ -147,6 +159,16 @@ function WorkspaceContent() {
   const [routeApiKey, setRouteApiKey] = useState("");
   const [routeBusy, setRouteBusy] = useState(false);
   const [routeMessage, setRouteMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [isCompetitionDemo, setIsCompetitionDemo] = useState(false);
+  const [workspaceMode, setWorkspaceMode] = useState<"campus" | "companion">("campus");
+
+  useEffect(() => {
+    const demo = new URLSearchParams(window.location.search).get("demo") === "on";
+    if (!demo) return;
+    setIsCompetitionDemo(true);
+    setInput(COMPETITION_DEMO_PROMPT);
+    updateCompetitionDemo({ started: true, workspaceVisited: true });
+  }, []);
 
   const applyRouteSettings = useCallback((settings: ModelRouteSettings) => {
     setRouteSettings(settings);
@@ -381,6 +403,8 @@ function WorkspaceContent() {
   const sendPrompt = useCallback(async (prompt: string) => {
     const trimmed = prompt.trim();
     if (!trimmed || isSending) return;
+    const isDemoPrompt = trimmed === COMPETITION_DEMO_PROMPT || trimmed.includes("还没有确定室友");
+    if (isDemoPrompt) updateCompetitionDemo({ started: true, workspaceVisited: true });
     let threadId = activeThreadId;
     if (!threadId) {
       const thread = await createThread();
@@ -408,7 +432,20 @@ function WorkspaceContent() {
       });
       setMessages((current) => current.map((message) => (
         message.id === pendingMessage.id
-          ? { id: message.id, role: "agent", text: response.reply }
+          ? {
+              id: message.id,
+              role: "agent",
+              text: response.reply,
+              ...(isDemoPrompt ? {
+                action: {
+                  eyebrow: "下一步 · 校园事务",
+                  title: "先完成在读证明，再参加宿舍协作",
+                  detail: "Agent 已将个人办事与群体协作拆成两个可确认步骤。先核对必要学籍信息并生成演示证明。",
+                  href: "/workspace/tasks?task=certificate&demo=on",
+                  label: "发起在读证明任务",
+                },
+              } : {}),
+            }
           : message
       )));
       setConnectionState("ready");
@@ -463,8 +500,10 @@ function WorkspaceContent() {
     }
   }, [activeThreadId, createThread, isSending, routeSettings]);
 
-  const todayThreads = threads.filter((thread) => new Date(thread.updated_at).toDateString() === new Date().toDateString());
-  const recentThreads = threads.filter((thread) => new Date(thread.updated_at).toDateString() !== new Date().toDateString());
+  const demoQueryThreads = threads.filter((thread) => DEMO_QUERY_THREAD_TITLES.has(thread.title));
+  const ordinaryThreads = threads.filter((thread) => !DEMO_QUERY_THREAD_TITLES.has(thread.title));
+  const todayThreads = ordinaryThreads.filter((thread) => new Date(thread.updated_at).toDateString() === new Date().toDateString());
+  const recentThreads = ordinaryThreads.filter((thread) => new Date(thread.updated_at).toDateString() !== new Date().toDateString());
   const formatThreadTime = (value: string) => {
     const date = new Date(value);
     if (date.toDateString() === new Date().toDateString()) {
@@ -473,6 +512,8 @@ function WorkspaceContent() {
     return new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric" }).format(date);
   };
   const selectedRouteProfile = routeSettings?.profiles.find((profile) => profile.id === routeProfileId);
+  const activeWorkspaceThread = threads.find((thread) => thread.id === activeThreadId);
+  const hasConversation = messages.length > 1;
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void sendPrompt(input);
@@ -485,6 +526,10 @@ function WorkspaceContent() {
     }
   };
 
+  if (workspaceMode === "companion") {
+    return <CompanionWorkspace userName={user?.display_name ?? "同学"} onReturn={() => setWorkspaceMode("campus")} />;
+  }
+
   return (
     <div className="agent-workspace">
       <aside className="agent-workspace-history" aria-label="个人任务历史">
@@ -494,6 +539,12 @@ function WorkspaceContent() {
         <div className="agent-history-list">
           {isLoadingHistory && <p className="agent-history-loading">正在恢复个人任务…</p>}
           {!isLoadingHistory && threads.length === 0 && <p className="agent-history-empty">还没有个人任务<br />新建后，对话会自动保存</p>}
+          {demoQueryThreads.length > 0 && <div className="agent-history-section agent-history-demo">
+            <span>演示问答 <i>可直接切换</i></span>
+            {demoQueryThreads.map((thread) => <button key={thread.id} className={thread.id === activeThreadId ? "is-active" : ""} onClick={() => void openThread(thread.id)} disabled={isSending}>
+              <strong>{thread.title}</strong><small>{thread.message_count} 条对话 · 已准备</small>
+            </button>)}
+          </div>}
           {todayThreads.length > 0 && <div className="agent-history-section">
             <span>今天</span>
             {todayThreads.map((thread) => <button key={thread.id} className={thread.id === activeThreadId ? "is-active" : ""} onClick={() => void openThread(thread.id)} disabled={isSending}>
@@ -520,7 +571,8 @@ function WorkspaceContent() {
             <span><strong>{user?.display_name ?? "同学"}的个人 Agent</strong><small className={`is-${connectionState}`}><i aria-hidden="true" />{connectionLabel}</small></span>
           </div>
           <nav className="agent-workspace-tabs" aria-label="个人工作台视图">
-            <span aria-current="page">工作台</span>
+            <button type="button" className="is-active" aria-current="page">校园工作台</button>
+            <button type="button" onClick={() => setWorkspaceMode("companion")}>心声陪伴</button>
             <Link href="/workspace/tasks">Agent 任务</Link>
           </nav>
           <div className="agent-chat-controls">
@@ -530,23 +582,45 @@ function WorkspaceContent() {
         </header>
 
         <div ref={chatScrollRef} className="agent-chat-scroll" aria-live="polite" aria-busy={isSending}>
-          <div className="agent-chat-intro">
-            <span className="agent-intro-mark" aria-hidden="true">CA</span>
-            <span className="agent-intro-kicker">你的个人工作站</span>
-            <h1>{user?.display_name ?? "同学"}，今天想先完成什么？</h1>
-            <p>直接说出你的问题或目标，Agent 会帮你理解、整理和规划；需要执行的事务可交给 Agent 任务。</p>
-          </div>
+          {threads.length > 0 && <label className="agent-mobile-thread-select">
+            <span>切换个人任务</span>
+            <select value={activeThreadId ?? ""} onChange={(event) => void openThread(event.target.value)} disabled={isSending}>
+              {threads.map((thread) => <option key={thread.id} value={thread.id}>{thread.title}</option>)}
+            </select>
+          </label>}
+          {!hasConversation ? (
+            <div className="agent-chat-intro">
+              <span className="agent-intro-mark" aria-hidden="true">CA</span>
+              <span className="agent-intro-kicker">你的个人工作站</span>
+              <h1>{user?.display_name ?? "同学"}，今天想先完成什么？</h1>
+              <p>直接说出你的问题或目标，Agent 会帮你理解、整理和规划；需要执行的事务可交给 Agent 任务。</p>
+            </div>
+          ) : (
+            <header className="agent-conversation-title">
+              <div><span>PERSONAL QUERY</span><h1>{activeWorkspaceThread?.title ?? "个人问答"}</h1></div>
+              <small>{messages.length - 1} 条对话 · 仅你和个人 Agent 可见</small>
+            </header>
+          )}
 
-          <div className="agent-workbench-section-head"><div><span>ASK AGENT</span><strong>你也可以这样问</strong></div><small>问答不会自动提交校园事务</small></div>
-          <div className="agent-quick-prompts" aria-label="常用提问示例">
-            {QUICK_PROMPTS.map((item) => (
-              <button key={item.title} type="button" onClick={() => void sendPrompt(item.prompt)} disabled={isSending}>
-                <span aria-hidden="true">{item.icon}</span>
-                <div><strong>{item.title}</strong><small>{item.detail}</small></div>
-                <i aria-hidden="true">↗</i>
-              </button>
-            ))}
-          </div>
+          {isCompetitionDemo && (
+            <section className="agent-demo-guide" aria-label="比赛演示主线">
+              <div><span>比赛主线 · 第 1 步</span><strong>让个人 Agent 把新生的多个需求整理成行动</strong><p>示例问题已经填入输入框。发送后，Agent 会给出建议，并把需要执行的事情交给 Agent 任务。</p></div>
+              <div><button type="button" onClick={() => setInput(COMPETITION_DEMO_PROMPT)} disabled={isSending}>重新填入示例问题</button><Link href="/workspace/tasks?task=certificate&demo=on">直接进入在读证明 <i>→</i></Link></div>
+            </section>
+          )}
+
+          {!hasConversation && <>
+            <div className="agent-workbench-section-head"><div><span>ASK AGENT</span><strong>你也可以这样问</strong></div><small>问答不会自动提交校园事务</small></div>
+            <div className="agent-quick-prompts" aria-label="常用提问示例">
+              {QUICK_PROMPTS.map((item) => (
+                <button key={item.title} type="button" onClick={() => void sendPrompt(item.prompt)} disabled={isSending}>
+                  <span aria-hidden="true">{item.icon}</span>
+                  <div><strong>{item.title}</strong><small>{item.detail}</small></div>
+                  <i aria-hidden="true">↗</i>
+                </button>
+              ))}
+            </div>
+          </>}
 
           <div className="agent-message-list">
             {messages.map((message) => (
@@ -643,5 +717,15 @@ function WorkspaceContent() {
 }
 
 export default function WorkspacePage() {
-  return <AppShell requireAuth><WorkspaceContent /></AppShell>;
+  return <AppShell requireAuth><WorkspaceRoleRouter /></AppShell>;
+}
+
+function WorkspaceRoleRouter() {
+  const { user } = useAuth();
+  const router = useRouter();
+  useEffect(() => {
+    if (user?.global_role === "TEACHER") router.replace("/teacher/agent");
+  }, [router, user]);
+  if (user?.global_role === "TEACHER") return <div className="teacher-route-transfer" role="status">正在进入教师 Agent…</div>;
+  return <WorkspaceContent />;
 }

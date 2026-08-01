@@ -4,13 +4,14 @@ import { ReactNode, Component } from "react";
 import { AuthProvider } from "@/lib/auth";
 import { NavRail } from "./NavRail";
 import { TopBar } from "./TopBar";
-import { RouteGuard, AdminGuard } from "./RouteGuard";
+import { RouteGuard, AdminGuard, TeacherGuard } from "./RouteGuard";
 import { ErrorState } from "@/components/ui/ErrorState";
 
 interface AppShellProps {
   children: ReactNode;
   requireAuth?: boolean;
   adminOnly?: boolean;
+  teacherOnly?: boolean;
 }
 
 interface ErrorBoundaryState {
@@ -65,12 +66,14 @@ class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryStat
  * Main application shell.
  * Wraps pages with navigation, top bar, auth guard, and error boundary.
  */
-export function AppShell({ children, requireAuth = true, adminOnly = false }: AppShellProps) {
+export function AppShell({ children, requireAuth = true, adminOnly = false, teacherOnly = false }: AppShellProps) {
   let content = children;
 
   if (requireAuth) {
     if (adminOnly) {
       content = <AdminGuard>{content}</AdminGuard>;
+    } else if (teacherOnly) {
+      content = <TeacherGuard>{content}</TeacherGuard>;
     } else {
       content = <RouteGuard>{content}</RouteGuard>;
     }
