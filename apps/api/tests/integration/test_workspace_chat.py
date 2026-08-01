@@ -111,7 +111,7 @@ def test_personal_model_route_is_encrypted_and_key_is_never_returned(
             "name": "我的 StepFun",
             "provider": "STEPFUN",
             "base_url": "https://api.stepfun.com/v1",
-            "model": "step-3.5-flash",
+            "model": "step-3.7-flash",
             "api_key": "personal-test-key-123456",
         },
     )
@@ -176,7 +176,7 @@ def test_personal_model_route_requires_a_key(db_client: TestClient) -> None:
     response = db_client.patch(
         "/api/v1/agents/me/model-route",
         headers={"X-CSRF-Token": csrf_token},
-        json={"mode": "PERSONAL", "model": "step-3.5-flash"},
+        json={"mode": "PERSONAL", "model": "step-3.7-flash"},
     )
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "UNPROCESSABLE_ENTITY"

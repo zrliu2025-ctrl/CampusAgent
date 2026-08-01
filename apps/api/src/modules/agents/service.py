@@ -59,7 +59,7 @@ _STEPFUN_BASE_URL = "https://api.stepfun.com/v1"
 _MODEL_PROVIDER_DEFAULTS: dict[str, dict[str, str]] = {
     "OPENAI": {"name": "OpenAI", "base_url": "https://api.openai.com/v1", "model": "gpt-4.1-mini"},
     "DEEPSEEK": {"name": "DeepSeek", "base_url": "https://api.deepseek.com", "model": "deepseek-v4-flash"},
-    "STEPFUN": {"name": "阶跃星辰", "base_url": _STEPFUN_BASE_URL, "model": "step-3.5-flash"},
+    "STEPFUN": {"name": "阶跃星辰", "base_url": _STEPFUN_BASE_URL, "model": "step-3.7-flash"},
     "CUSTOM": {"name": "自定义服务", "base_url": "", "model": ""},
 }
 
@@ -563,9 +563,10 @@ def chat_with_personal_agent(
         thread = WorkspaceThread(owner_user_id=user.id, title="新的个人任务")
         repo.create_thread(thread)
     else:
-        thread = repo.get_thread(thread_id, user.id)
-        if thread is None:
+        existing_thread = repo.get_thread(thread_id, user.id)
+        if existing_thread is None:
             raise WorkspaceThreadNotFoundError()
+        thread = existing_thread
 
     encryption = get_encryption_service()
     had_messages = bool(thread.messages)

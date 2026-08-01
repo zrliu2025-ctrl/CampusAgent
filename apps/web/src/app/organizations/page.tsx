@@ -5,6 +5,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/app/AppShell";
 import { apiDelete, apiGet, apiPatch, apiPost, isForbiddenError } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
+import { readCompetitionDemo } from "@/lib/demoJourney";
 import { useAsync } from "@/lib/useAsync";
 
 interface OrganizationListItem {
@@ -128,7 +129,7 @@ const FALLBACK_ORGANIZATIONS: DirectoryOrganization[] = [
   {
     id: "sample-dorm", name: "东9 T207", type: "DORM", visibility: "PRIVATE", status: "ACTIVE", member_count: 4,
     description: "由学校住宿关系同步，用于寝室公共事项与日常协商。", join_policy: "CLOSED", current_role: "MEMBER", current_membership_status: "ACTIVE",
-    category: "dorm", parent: "石牌校区 · 东9栋", myRole: "寝室成员", verified: true, recent: "本周寝室卫生安排 · 今天", initials: "207", tone: "green", people: ["Alice", "陈同学", "林同学", "王同学"],
+    category: "dorm", parent: "石牌校区 · 东9栋", myRole: "寝室成员", verified: true, recent: "室友共识与寝室公约已同步 · 刚刚", initials: "207", tone: "green", people: ["Alice", "陈同学", "林同学", "周同学"],
   },
 ];
 
@@ -176,6 +177,7 @@ function OrganizationsContent() {
   const [showDetail, setShowDetail] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [showDemoDorm, setShowDemoDorm] = useState(false);
   const [acting, setActing] = useState(false);
   const [leaveConfirmId, setLeaveConfirmId] = useState<string | null>(null);
   const [memberSearch, setMemberSearch] = useState("");
@@ -231,7 +233,24 @@ function OrganizationsContent() {
     });
   }, [data, mineData]);
 
-  const organizations = apiOrganizations.length ? apiOrganizations : FALLBACK_ORGANIZATIONS;
+  const organizations = useMemo(() => {
+    const baseOrganizations = apiOrganizations.length ? apiOrganizations : FALLBACK_ORGANIZATIONS;
+    const demoDorm = FALLBACK_ORGANIZATIONS.find((organization) => organization.id === "sample-dorm");
+    return showDemoDorm && demoDorm && !baseOrganizations.some((organization) => organization.name === demoDorm.name)
+      ? [...baseOrganizations, demoDorm]
+      : baseOrganizations;
+  }, [apiOrganizations, showDemoDorm]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("demo") !== "dorm" || !readCompetitionDemo().roomCreated) return;
+    setShowDemoDorm(true);
+    setView("mine");
+    setTypeFilter("dorm");
+    setSelectedId("sample-dorm");
+    setShowDetail(true);
+    setDetailTab("overview");
+  }, []);
 
   const counts = useMemo(() => ({
     mine: organizations.filter((org) => org.current_membership_status === "ACTIVE").length,
@@ -499,6 +518,14 @@ function OrganizationsContent() {
           <label className="organization-search"><span aria-hidden="true">⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="搜索组织名称、类型或上级组织" />{search && <button type="button" onClick={() => setSearch("")} aria-label="清空搜索">×</button>}</label>
           <button className="organization-create-button" type="button" onClick={openCreate}><span>＋</span>创建群体</button>
         </header>
+
+        {showDemoDorm && (
+          <section className="organization-demo-handoff" aria-label="比赛演示结果回流">
+            <span>✓</span>
+            <div><small>比赛主线 · 第 5 步</small><strong>宿舍协作结果已回流到组织关系</strong><p>东9 T207 寝室群由学校确认后创建，成员可以继续处理寝室公约、通知、报修和值日协作。</p></div>
+            <Link href="/">查看主线总结 <i>→</i></Link>
+          </section>
+        )}
 
         <div className="organization-directory-body">
           <aside className="organization-directory-nav organization-primary-nav" aria-label="组织功能">

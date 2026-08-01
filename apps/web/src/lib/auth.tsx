@@ -83,3 +83,8 @@ export function useIsAdmin(): boolean {
   const role = user.global_role.toUpperCase();
   return role === "SYSTEM_ADMIN" || role === "ADMIN" || role === "SUPER_ADMIN";
 }
+
+export function useIsTeacher(): boolean {
+  const { user } = useAuth();
+  return user?.global_role.toUpperCase() === "TEACHER";
+}

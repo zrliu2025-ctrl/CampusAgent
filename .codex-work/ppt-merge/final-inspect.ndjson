@@ -1,0 +1,264 @@
+{"kind":"layout","layoutId":"/ppt/slideMasters/slideMaster1.xml","name":"Master","type":"master"}
+{"kind":"layout","layoutId":"/ppt/slideLayouts/slideLayout1.xml","name":"Title Slide","type":"title"}
+{"kind":"slide","id":"sl/y90nupkv","slide":1,"title":"C","textShapes":16}
+{"kind":"shape","id":"sh/mx4v6hoz","slide":1,"bbox":[64,54,56,56]}
+{"kind":"textbox","id":"sh/547294r6","slide":1,"text":"C","textPreview":"C","textChars":1,"textLines":1,"bbox":[64,66,56,28]}
+{"kind":"textbox","id":"sh/k3yl0zql","slide":1,"text":"CampusAgent","textPreview":"CampusAgent","textChars":11,"textLines":1,"bbox":[138,62,420,42]}
+{"kind":"textbox","id":"sh/7qp4be9c","slide":1,"text":"校园智能体平台","textPreview":"校园智能体平台","textChars":7,"textLines":1,"bbox":[64,176,260,28]}
+{"kind":"textbox","id":"sh/65g3298r","slide":1,"text":"一个学生，一个 Agent","textPreview":"一个学生，一个 Agent","textChars":13,"textLines":1,"bbox":[64,230,650,70]}
+{"kind":"textbox","id":"sh/ts7md4r2","slide":1,"text":"一套校园协作入口","textPreview":"一套校园协作入口","textChars":8,"textLines":1,"bbox":[64,312,650,70]}
+{"kind":"textbox","id":"sh/sryl4zqx","slide":1,"text":"让个人需求进入校园组织、服务与协作流程","textPreview":"让个人需求进入校园组织、服务与协作流程","textChars":19,"textLines":1,"bbox":[64,420,650,38]}
+{"kind":"shape","id":"sh/fu94fe98","slide":1,"bbox":[830,178,3,354]}
+{"kind":"shape","id":"sh/utg3698n","slide":1,"bbox":[704,354,382,3]}
+{"kind":"shape","id":"sh/wn6dc7eh","slide":1,"bbox":[910,292,130,130]}
+{"kind":"textbox","id":"sh/hofulsf2","slide":1,"text":"个人\nAgent","textPreview":"个人 | Agent","textChars":8,"textLines":2,"bbox":[910,336.2,130,36.4]}
+{"kind":"shape","id":"sh/ul4vaxgb","slide":1,"bbox":[788,124,88,88]}
+{"kind":"textbox","id":"sh/vmdcj2xw","slide":1,"text":"学生","textPreview":"学生","textChars":2,"textLines":1,"bbox":[788,153,88,28]}
+{"kind":"shape","id":"sh/4r6dg7et","slide":1,"bbox":[680,474,88,88]}
+{"kind":"textbox","id":"sh/5sfepcfe","slide":1,"text":"组织","textPreview":"组织","textChars":2,"textLines":1,"bbox":[680,503,88,28]}
+{"kind":"shape","id":"sh/ipovexwn","slide":1,"bbox":[828,552,88,88]}
+{"kind":"textbox","id":"sh/3qxwn2x8","slide":1,"text":"消息","textPreview":"消息","textChars":2,"textLines":1,"bbox":[828,581,88,28]}
+{"kind":"shape","id":"sh/sfqdkrep","slide":1,"bbox":[1012,494,88,88]}
+{"kind":"textbox","id":"sh/dgzetcfa","slide":1,"text":"场景","textPreview":"场景","textChars":2,"textLines":1,"bbox":[1012,523,88,28]}
+{"kind":"shape","id":"sh/1cvuxc7e","slide":1,"bbox":[1088,310,88,88]}
+{"kind":"textbox","id":"sh/0bmd476t","slide":1,"text":"服务","textPreview":"服务","textChars":2,"textLines":1,"bbox":[1088,339,88,28]}
+{"kind":"shape","id":"sh/zadcv2p8","slide":1,"bbox":[64,548,522,58]}
+{"kind":"textbox","id":"sh/e94v2hon","slide":1,"text":"让每个人被智能代表","textPreview":"让每个人被智能代表","textChars":9,"textLines":1,"bbox":[88,562,474,30]}
+{"kind":"textbox","id":"sh/90ve1w7q","slide":1,"text":"暨南大学 WNDS 团队","textPreview":"暨南大学 WNDS 团队","textChars":12,"textLines":1,"bbox":[934,622,278,28]}
+{"kind":"textbox","id":"sh/ozmd8r65","slide":1,"text":"CampusAgent","textPreview":"CampusAgent","textChars":11,"textLines":1,"bbox":[64,680,200,18]}
+{"kind":"textbox","id":"sh/nydczmpk","slide":1,"text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[1180,680,40,18]}
+{"kind":"notes","id":"nt/y90nupkv","slide":1,"text":"CampusAgent 的出发点很直接：不再让学生面对更多入口，而是让每个学生拥有一个持续代表自己的校园 Agent。\n\n[Sources]\n- https://github.com/SWFann/CampusAgent\n- https://github.com/SWFann/CampusAgent/blob/main/docs/product/PROJECT_OVERVIEW.md"}
+{"kind":"slide","id":"sl/hwbqtkby","slide":2,"title":"02  背景","textShapes":15}
+{"kind":"textbox","id":"sh/mlgvq147","slide":2,"text":"02  背景","textPreview":"02  背景","textChars":6,"textLines":1,"bbox":[64,38,420,28]}
+{"kind":"textbox","id":"sh/9072xkry","slide":2,"text":"校园系统越多，学生越像“人工中间件”","textPreview":"校园系统越多，学生越像“人工中间件”","textChars":18,"textLines":1,"bbox":[64,84,1148,70]}
+{"kind":"shape","id":"sh/ozy1ofad","slide":2,"bbox":[120,286,142,142]}
+{"kind":"textbox","id":"sh/b29kza94","slide":2,"text":"学生","textPreview":"学生","textChars":2,"textLines":1,"bbox":[120,334.28,142,39.76]}
+{"kind":"textbox","id":"sh/a10jqpsj","slide":2,"text":"重复登录","textPreview":"重复登录","textChars":4,"textLines":1,"bbox":[90,464,200,28]}
+{"kind":"textbox","id":"sh/x4r21kru","slide":2,"text":"重复解释","textPreview":"重复解释","textChars":4,"textLines":1,"bbox":[90,500,200,28]}
+{"kind":"textbox","id":"sh/w3i1sfa9","slide":2,"text":"重复跟进","textPreview":"重复跟进","textChars":4,"textLines":1,"bbox":[90,536,200,28]}
+{"kind":"shape","id":"sh/r65knqtk","slide":2,"bbox":[430,188,182,110]}
+{"kind":"textbox","id":"sh/q5wjelsz","slide":2,"text":"教务","textPreview":"教务","textChars":2,"textLines":1,"bbox":[430,222,182,38]}
+{"kind":"shape","id":"sh/ove9o7yd","slide":2,"bbox":[274,354,156,3]}
+{"kind":"shape","id":"sh/9wnqhczy","slide":2,"bbox":[690,188,182,110]}
+{"kind":"textbox","id":"sh/mtwrmxg7","slide":2,"text":"办事","textPreview":"办事","textChars":2,"textLines":1,"bbox":[690,222,182,38]}
+{"kind":"shape","id":"sh/nu58f2hs","slide":2,"bbox":[274,354,416,3]}
+{"kind":"shape","id":"sh/wjy9sry9","slide":2,"bbox":[950,188,182,110]}
+{"kind":"textbox","id":"sh/xk7qlczu","slide":2,"text":"报修","textPreview":"报修","textChars":2,"textLines":1,"bbox":[950,222,182,38]}
+{"kind":"shape","id":"sh/ahwrqhgj","slide":2,"bbox":[274,354,676,3]}
+{"kind":"shape","id":"sh/bip8jmho","slide":2,"bbox":[430,390,182,110]}
+{"kind":"textbox","id":"sh/cnupgny5","slide":2,"text":"课程群","textPreview":"课程群","textChars":3,"textLines":1,"bbox":[430,424,182,38]}
+{"kind":"shape","id":"sh/do3q9szq","slide":2,"bbox":[274,354,156,3]}
+{"kind":"shape","id":"sh/t8byxkn2","slide":2,"bbox":[690,390,182,110]}
+{"kind":"textbox","id":"sh/s72xofmh","slide":2,"text":"社团","textPreview":"社团","textChars":2,"textLines":1,"bbox":[690,424,182,38]}
+{"kind":"shape","id":"sh/76twva5c","slide":2,"bbox":[274,354,416,3]}
+{"kind":"shape","id":"sh/65kfmpor","slide":2,"bbox":[950,390,182,110]}
+{"kind":"textbox","id":"sh/hcvy14ne","slide":2,"text":"通知","textPreview":"通知","textChars":2,"textLines":1,"bbox":[950,424,182,38]}
+{"kind":"shape","id":"sh/gbmxszmt","slide":2,"bbox":[274,354,676,3]}
+{"kind":"shape","id":"sh/fadgzu58","slide":2,"bbox":[400,570,772,62]}
+{"kind":"textbox","id":"sh/u94fqp4n","slide":2,"text":"系统记得业务，但没有谁持续记得学生的目标","textPreview":"系统记得业务，但没有谁持续记得学生的目标","textChars":20,"textLines":1,"bbox":[426,586,720,30]}
+{"kind":"textbox","id":"sh/p0vy54na","slide":2,"text":"CampusAgent","textPreview":"CampusAgent","textChars":11,"textLines":1,"bbox":[64,680,200,18]}
+{"kind":"textbox","id":"sh/4zmxwzmp","slide":2,"text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[1180,680,40,18]}
+{"kind":"notes","id":"nt/hwbqtkby","slide":2,"text":"校园数字化已经有很多系统，但学生仍要在系统之间搬运信息、重复解释和追踪进度。系统越来越多，连续服务反而依赖学生自己。\n\n[Sources]\n- https://github.com/SWFann/CampusAgent"}
+{"kind":"slide","id":"sl/ofy9wn61","slide":3,"title":"03  问题","textShapes":16}
+{"kind":"textbox","id":"sh/k3m1g7yp","slide":3,"text":"03  问题","textPreview":"03  问题","textChars":6,"textLines":1,"bbox":[64,38,420,28]}
+{"kind":"textbox","id":"sh/cza94vmx","slide":3,"text":"个人事务失去上下文，群体协作失去真实约束","textPreview":"个人事务失去上下文，群体协作失去真实约束","textChars":20,"textLines":1,"bbox":[64,84,1148,70]}
+{"kind":"textbox","id":"sh/d0jax03i","slide":3,"text":"个人","textPreview":"个人","textChars":2,"textLines":1,"bbox":[84,184,160,34]}
+{"kind":"textbox","id":"sh/298ryl4v","slide":3,"text":"每件事都从零开始","textPreview":"每件事都从零开始","textChars":8,"textLines":1,"bbox":[84,230,430,44]}
+{"kind":"shape","id":"sh/3ah8rqlg","slide":3,"bbox":[96,346,58,58]}
+{"kind":"textbox","id":"sh/obq90bml","slide":3,"text":"申请","textPreview":"申请","textChars":2,"textLines":1,"bbox":[84,418,82,24]}
+{"kind":"shape","id":"sh/pcjqtg36","slide":3,"bbox":[154,374,76,3]}
+{"kind":"shape","id":"sh/m5cra54z","slide":3,"bbox":[220,410,58,58]}
+{"kind":"textbox","id":"sh/n6ls3alk","slide":3,"text":"补材料","textPreview":"补材料","textChars":3,"textLines":1,"bbox":[208,482,82,24]}
+{"kind":"shape","id":"sh/n2l4fq98","slide":3,"bbox":[278,438,76,3]}
+{"kind":"shape","id":"sh/m1c3mlsn","slide":3,"bbox":[344,328,58,58]}
+{"kind":"textbox","id":"sh/943mhgre","slide":3,"text":"催进度","textPreview":"催进度","textChars":3,"textLines":1,"bbox":[332,400,82,24]}
+{"kind":"shape","id":"sh/83ulovat","slide":3,"bbox":[402,356,76,3]}
+{"kind":"shape","id":"sh/v6l4jq94","slide":3,"bbox":[468,438,58,58]}
+{"kind":"textbox","id":"sh/a5c3ql8z","slide":3,"text":"再解释","textPreview":"再解释","textChars":3,"textLines":1,"bbox":[456,510,82,24]}
+{"kind":"shape","id":"sh/x8nml0ra","slide":3,"bbox":[620,190,3,392]}
+{"kind":"textbox","id":"sh/w7ulsvqp","slide":3,"text":"群体","textPreview":"群体","textChars":2,"textLines":1,"bbox":[690,184,160,34]}
+{"kind":"textbox","id":"sh/ja54na9g","slide":3,"text":"公开意见不等于真实需求","textPreview":"公开意见不等于真实需求","textChars":11,"textLines":1,"bbox":[690,230,500,44]}
+{"kind":"shape","id":"sh/i9w3u58v","slide":3,"bbox":[700,334,168,66]}
+{"kind":"textbox","id":"sh/e10f2twf","slide":3,"text":"“我都可以”","textPreview":"“我都可以”","textChars":6,"textLines":1,"bbox":[700,353,168,28]}
+{"kind":"shape","id":"sh/f29gbyx0","slide":3,"bbox":[908,334,168,66]}
+{"kind":"textbox","id":"sh/03ix43e5","slide":3,"text":"“随便吧”","textPreview":"“随便吧”","textChars":5,"textLines":1,"bbox":[908,353,168,28]}
+{"kind":"shape","id":"sh/14ryd8fq","slide":3,"bbox":[804,438,168,66]}
+{"kind":"textbox","id":"sh/6d0fytg3","slide":3,"text":"预算 / 时间 / 隐私","textPreview":"预算 / 时间 / 隐私","textChars":12,"textLines":1,"bbox":[804,457,168,28]}
+{"kind":"shape","id":"sh/re9g7yxo","slide":3,"bbox":[786,400,80,3]}
+{"kind":"shape","id":"sh/sfix03y9","slide":3,"bbox":[996,400,80,3]}
+{"kind":"shape","id":"sh/tgry9ofu","slide":3,"bbox":[144,584,992,54]}
+{"kind":"textbox","id":"sh/a9kfadwn","slide":3,"text":"信息在线了，人的连续需求仍然离线","textPreview":"信息在线了，人的连续需求仍然离线","textChars":16,"textLines":1,"bbox":[170,597,940,28]}
+{"kind":"textbox","id":"sh/batgjixs","slide":3,"text":"CampusAgent","textPreview":"CampusAgent","textChars":11,"textLines":1,"bbox":[64,680,200,18]}
+{"kind":"textbox","id":"sh/l4fi9cza","slide":3,"text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[1180,680,40,18]}
+{"kind":"notes","id":"nt/ofy9wn61","slide":3,"text":"CampusAgent 聚焦两类断裂：个人事务没有持续上下文；多人协作中，真实约束要么不敢说，要么被简单投票抹平。\n\n[Sources]\n- https://github.com/SWFann/CampusAgent"}
+{"kind":"slide","id":"sl/jyx0ra1s","slide":4,"title":"04  我们的方案","textShapes":14}
+{"kind":"textbox","id":"sh/ilwf69kv","slide":4,"text":"04  我们的方案","textPreview":"04  我们的方案","textChars":9,"textLines":1,"bbox":[64,38,420,28]}
+{"kind":"textbox","id":"sh/1cj2d8b6","slide":4,"text":"CampusAgent：每个学生一个持续在线的校园 Agent","textPreview":"CampusAgent：每个学生一个持续在线的校园 Agent","textChars":31,"textLines":1,"bbox":[64,84,1148,70]}
+{"kind":"textbox","id":"sh/0ba143al","slide":4,"text":"一个身份入口 · 一段连续上下文 · 一条可审计行动链","textPreview":"一个身份入口 · 一段连续上下文 · 一条可审计行动链","textChars":27,"textLines":1,"bbox":[64,154,860,30]}
+{"kind":"shape","id":"sh/rm1k7yt4","slide":4,"bbox":[80,250,126,126]}
+{"kind":"textbox","id":"sh/ql8jytsj","slide":4,"text":"学生","textPreview":"学生","textChars":2,"textLines":1,"bbox":[80,292,126,34]}
+{"kind":"shape","id":"sh/doj29oba","slide":4,"bbox":[206,312,104,4]}
+{"kind":"shape","id":"sh/sna103ap","slide":4,"bbox":[314,244,142,142]}
+{"kind":"textbox","id":"sh/3ihk3et8","slide":4,"text":"个人\nAgent","textPreview":"个人 | Agent","textChars":8,"textLines":2,"bbox":[314,292.28,142,39.76]}
+{"kind":"shape","id":"sh/ih8ju9sn","slide":4,"bbox":[456,312,106,4]}
+{"kind":"shape","id":"sh/kbm987y5","slide":4,"bbox":[592,196,112,112]}
+{"kind":"textbox","id":"sh/5cva1cfq","slide":4,"text":"身份","textPreview":"身份","textChars":2,"textLines":1,"bbox":[592,234,112,30]}
+{"kind":"shape","id":"sh/i94r6xgz","slide":4,"bbox":[786,196,112,112]}
+{"kind":"textbox","id":"sh/jadsz2xk","slide":4,"text":"组织","textPreview":"组织","textChars":2,"textLines":1,"bbox":[786,234,112,30]}
+{"kind":"shape","id":"sh/w72947yt","slide":4,"bbox":[980,196,112,112]}
+{"kind":"textbox","id":"sh/x8vaxsfe","slide":4,"text":"服务","textPreview":"服务","textChars":2,"textLines":1,"bbox":[980,234,112,30]}
+{"kind":"shape","id":"sh/a5kr2xg3","slide":4,"bbox":[592,394,112,112]}
+{"kind":"textbox","id":"sh/v6tsv2xo","slide":4,"text":"消息","textPreview":"消息","textChars":2,"textLines":1,"bbox":[592,432,112,30]}
+{"kind":"shape","id":"sh/g36tgryd","slide":4,"bbox":[786,394,112,112]}
+{"kind":"textbox","id":"sh/h4fa9wfy","slide":4,"text":"协作","textPreview":"协作","textChars":2,"textLines":1,"bbox":[786,432,112,30]}
+{"kind":"shape","id":"sh/p0batw72","slide":4,"bbox":[980,394,112,112]}
+{"kind":"textbox","id":"sh/oz29krqh","slide":4,"text":"模型","textPreview":"模型","textChars":2,"textLines":1,"bbox":[980,432,112,30]}
+{"kind":"shape","id":"sh/3ytsrmpw","slide":4,"bbox":[562,312,498,3]}
+{"kind":"shape","id":"sh/2xkrih8b","slide":4,"bbox":[648,308,3,88]}
+{"kind":"shape","id":"sh/1wbapc7q","slide":4,"bbox":[842,308,3,88]}
+{"kind":"shape","id":"sh/gv29g7q5","slide":4,"bbox":[1036,308,3,88]}
+{"kind":"shape","id":"sh/fu9sn2p0","slide":4,"bbox":[152,578,976,64]}
+{"kind":"textbox","id":"sh/et0reh8f","slide":4,"text":"模型互联网连接智能，CampusAgent 连接被智能代表的人","textPreview":"模型互联网连接智能，CampusAgent 连接被智能代表的人","textChars":31,"textLines":1,"bbox":[180,594,920,30]}
+{"kind":"textbox","id":"sh/tsrqlc7u","slide":4,"text":"CampusAgent","textPreview":"CampusAgent","textChars":11,"textLines":1,"bbox":[64,680,200,18]}
+{"kind":"textbox","id":"sh/sri9s7q9","slide":4,"text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[1180,680,40,18]}
+{"kind":"notes","id":"nt/jyx0ra1s","slide":4,"text":"CampusAgent 为学生建立稳定的 Agent 所有权，再把 Agent 放入身份、组织、消息、协作与校园服务，形成持续上下文和责任链。\n\n[Sources]\n- https://github.com/SWFann/CampusAgent\n- https://github.com/SWFann/CampusAgent/blob/main/docs/product/PROJECT_OVERVIEW.md"}
+{"kind":"slide","id":"sl/i107q5of","slide":5,"title":"05  工作机制","textShapes":25}
+{"kind":"textbox","id":"sh/kjelony9","slide":5,"text":"05  工作机制","textPreview":"05  工作机制","textChars":8,"textLines":1,"bbox":[64,38,420,28]}
+{"kind":"textbox","id":"sh/dgbulwnm","slide":5,"text":"让 Agent 进入流程，\n而不是停在对话框","textPreview":"让 Agent 进入流程， | 而不是停在对话框","textChars":22,"textLines":2,"bbox":[64,106,700,112]}
+{"kind":"textbox","id":"sh/cf2tcr61","slide":5,"text":"关键决定始终回到本人","textPreview":"关键决定始终回到本人","textChars":10,"textLines":1,"bbox":[64,250,480,34]}
+{"kind":"shape","id":"sh/z2tcnm5s","slide":5,"bbox":[64,370,118,118]}
+{"kind":"textbox","id":"sh/yhkbe1o7","slide":5,"text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[64,402,118,22]}
+{"kind":"textbox","id":"sh/l4bupwny","slide":5,"text":"理解","textPreview":"理解","textChars":2,"textLines":1,"bbox":[40,514,166,36]}
+{"kind":"textbox","id":"sh/032tgr6d","slide":5,"text":"目标与约束","textPreview":"目标与约束","textChars":5,"textLines":1,"bbox":[30,554,186,26]}
+{"kind":"shape","id":"sh/n6dcr65o","slide":5,"bbox":[182,428,108,4]}
+{"kind":"textbox","id":"sh/m5kbi1oj","slide":5,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[206,401,60,42]}
+{"kind":"shape","id":"sh/w32dkbuh","slide":5,"bbox":[290,370,118,118]}
+{"kind":"textbox","id":"sh/x4vedgvm","slide":5,"text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[290,402,118,22]}
+{"kind":"textbox","id":"sh/ahkvi1cb","slide":5,"text":"准备","textPreview":"准备","textChars":2,"textLines":1,"bbox":[266,514,166,36]}
+{"kind":"textbox","id":"sh/v2twb6dw","slide":5,"text":"材料与候选","textPreview":"材料与候选","textChars":5,"textLines":1,"bbox":[256,554,186,26]}
+{"kind":"shape","id":"sh/k7mxovud","slide":5,"bbox":[408,428,108,4]}
+{"kind":"textbox","id":"sh/58vehgvy","slide":5,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[432,401,60,42]}
+{"kind":"shape","id":"sh/i54fmlc7","slide":5,"bbox":[516,370,118,118]}
+{"kind":"textbox","id":"sh/j6dwfqds","slide":5,"text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[516,402,118,22]}
+{"kind":"textbox","id":"sh/sb6xsvu9","slide":5,"text":"调用","textPreview":"调用","textChars":2,"textLines":1,"bbox":[492,514,166,36]}
+{"kind":"textbox","id":"sh/tcfel0vu","slide":5,"text":"模型与服务","textPreview":"模型与服务","textChars":5,"textLines":1,"bbox":[482,554,186,26]}
+{"kind":"shape","id":"sh/hgrmpwj2","slide":5,"bbox":[634,428,108,4]}
+{"kind":"textbox","id":"sh/gfi5grih","slide":5,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[658,401,60,42]}
+{"kind":"shape","id":"sh/fe94nm1w","slide":5,"bbox":[742,370,118,118]}
+{"kind":"textbox","id":"sh/ud0ne10b","slide":5,"text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[742,402,118,22]}
+{"kind":"textbox","id":"sh/pkr6tgjy","slide":5,"text":"跟进","textPreview":"跟进","textChars":2,"textLines":1,"bbox":[718,514,166,36]}
+{"kind":"textbox","id":"sh/4ji5kbid","slide":5,"text":"状态与变化","textPreview":"状态与变化","textChars":5,"textLines":1,"bbox":[708,554,186,26]}
+{"kind":"shape","id":"sh/3i94r61s","slide":5,"bbox":[860,428,108,4]}
+{"kind":"textbox","id":"sh/2h0ni107","slide":5,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[884,401,60,42]}
+{"kind":"shape","id":"sh/5o7mhcju","slide":5,"bbox":[968,370,118,118]}
+{"kind":"textbox","id":"sh/kny587i9","slide":5,"text":"05","textPreview":"05","textChars":2,"textLines":1,"bbox":[968,402,118,22]}
+{"kind":"textbox","id":"sh/atcjidg7","slide":5,"text":"确认","textPreview":"确认","textChars":2,"textLines":1,"bbox":[944,514,166,36]}
+{"kind":"textbox","id":"sh/vu5kbihc","slide":5,"text":"本人拍板","textPreview":"本人拍板","textChars":4,"textLines":1,"bbox":[934,554,186,26]}
+{"kind":"shape","id":"sh/wve1knyx","slide":5,"bbox":[262,616,756,44]}
+{"kind":"textbox","id":"sh/xwn2dszi","slide":5,"text":"理解可以自动，行动必须授权","textPreview":"理解可以自动，行动必须授权","textChars":13,"textLines":1,"bbox":[286,626,708,24]}
+{"kind":"textbox","id":"sh/ihw3mxg3","slide":5,"text":"CampusAgent","textPreview":"CampusAgent","textChars":11,"textLines":1,"bbox":[64,680,200,18]}
+{"kind":"textbox","id":"sh/ji5kf2ho","slide":5,"text":"05","textPreview":"05","textChars":2,"textLines":1,"bbox":[1180,680,40,18]}
+{"kind":"notes","id":"nt/i107q5of","slide":5,"text":"CampusAgent 不是自动替学生作决定。它可以理解、准备、调用服务和持续跟进，但越接近现实行动，越需要本人确认。\n\n[Sources]\n- https://github.com/SWFann/CampusAgent"}
+{"kind":"slide","id":"sl/x8f69ofe","slide":6,"title":"06  多人协作","textShapes":21}
+{"kind":"textbox","id":"sh/netcjqxo","slide":6,"text":"06  多人协作","textPreview":"06  多人协作","textChars":8,"textLines":1,"bbox":[64,38,420,28]}
+{"kind":"textbox","id":"sh/yhg7epsj","slide":6,"text":"echo：让难说出口的需求，也能进入共同决策","textPreview":"echo：让难说出口的需求，也能进入共同决策","textChars":22,"textLines":1,"bbox":[64,84,1148,70]}
+{"kind":"textbox","id":"sh/zi98nu94","slide":6,"text":"每个人都有自己的 Agent；隐私不公开，约束不丢失。","textPreview":"每个人都有自己的 Agent；隐私不公开，约束不丢失。","textChars":27,"textLines":1,"bbox":[64,154,780,30]}
+{"kind":"shape","id":"sh/87ipkzal","slide":6,"bbox":[86,242,76,76]}
+{"kind":"textbox","id":"sh/98rqt4r6","slide":6,"text":"小安","textPreview":"小安","textChars":2,"textLines":1,"bbox":[86,267,76,26]}
+{"kind":"shape","id":"sh/ml07i9sv","slide":6,"bbox":[184,250,168,60]}
+{"kind":"textbox","id":"sh/7m98ru9g","slide":6,"text":"私有要求","textPreview":"私有要求","textChars":4,"textLines":1,"bbox":[184,267,168,24]}
+{"kind":"shape","id":"sh/oryp8fah","slide":6,"bbox":[352,278,98,3]}
+{"kind":"shape","id":"sh/pc76hkr2","slide":6,"bbox":[86,382,76,76]}
+{"kind":"textbox","id":"sh/h4bupgn6","slide":6,"text":"小王","textPreview":"小王","textChars":2,"textLines":1,"bbox":[86,407,76,26]}
+{"kind":"shape","id":"sh/w32twb6l","slide":6,"bbox":[184,390,168,60]}
+{"kind":"textbox","id":"sh/v2tcn650","slide":6,"text":"私有要求","textPreview":"私有要求","textChars":4,"textLines":1,"bbox":[184,407,168,24]}
+{"kind":"shape","id":"sh/u1kbu1ov","slide":6,"bbox":[352,418,98,3]}
+{"kind":"shape","id":"sh/5svutgni","slide":6,"bbox":[86,522,76,76]}
+{"kind":"textbox","id":"sh/47mt0b6x","slide":6,"text":"小林","textPreview":"小林","textChars":2,"textLines":1,"bbox":[86,547,76,26]}
+{"kind":"shape","id":"sh/j6dcr65c","slide":6,"bbox":[184,530,168,60]}
+{"kind":"textbox","id":"sh/i54bylor","slide":6,"text":"私有要求","textPreview":"私有要求","textChars":4,"textLines":1,"bbox":[184,547,168,24]}
+{"kind":"shape","id":"sh/twfux0ne","slide":6,"bbox":[352,558,98,3]}
+{"kind":"shape","id":"sh/svmt4v6t","slide":6,"bbox":[456,232,354,374]}
+{"kind":"textbox","id":"sh/cbe5g3ih","slide":6,"text":"Agent 协商空间","textPreview":"Agent 协商空间","textChars":10,"textLines":1,"bbox":[486,264,294,38]}
+{"kind":"shape","id":"sh/dcnm98zm","slide":6,"bbox":[554,380,118,3]}
+{"kind":"shape","id":"sh/qpwnet0b","slide":6,"bbox":[554,382,76,3]}
+{"kind":"shape","id":"sh/bq547yhw","slide":6,"bbox":[650,440,76,3]}
+{"kind":"shape","id":"sh/0fy5k3id","slide":6,"bbox":[510,352,72,72]}
+{"kind":"textbox","id":"sh/lg76d8zy","slide":6,"text":"A","textPreview":"A","textChars":1,"textLines":1,"bbox":[510,376.48,72,20.16]}
+{"kind":"shape","id":"sh/ydgnit07","slide":6,"bbox":[606,412,72,72]}
+{"kind":"textbox","id":"sh/zep4byhs","slide":6,"text":"B","textPreview":"B","textChars":1,"textLines":1,"bbox":[606,436.48,72,20.16]}
+{"kind":"shape","id":"sh/gju58ji9","slide":6,"bbox":[702,352,72,72]}
+{"kind":"textbox","id":"sh/1k3mhozu","slide":6,"text":"C","textPreview":"C","textChars":1,"textLines":1,"bbox":[702,376.48,72,20.16]}
+{"kind":"shape","id":"sh/jet8nm1c","slide":6,"bbox":[500,524,266,42]}
+{"kind":"textbox","id":"sh/idk7ehkr","slide":6,"text":"候选方案","textPreview":"候选方案","textChars":4,"textLines":1,"bbox":[500,534,266,22]}
+{"kind":"textbox","id":"sh/50bqpcj2","slide":6,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[832,382,80,60]}
+{"kind":"shape","id":"sh/4f2pgr2h","slide":6,"bbox":[930,272,278,260]}
+{"kind":"textbox","id":"sh/va98j210","slide":6,"text":"真人确认","textPreview":"真人确认","textChars":4,"textLines":1,"bbox":[964,306,210,38]}
+{"kind":"textbox","id":"sh/u907axkf","slide":6,"text":"接受","textPreview":"接受","textChars":2,"textLines":1,"bbox":[966,384,80,42]}
+{"kind":"textbox","id":"sh/hcrqlcj6","slide":6,"text":"拒绝","textPreview":"拒绝","textChars":2,"textLines":1,"bbox":[1092,384,80,42]}
+{"kind":"shape","id":"sh/wbipc72l","slide":6,"bbox":[1058,370,3,94]}
+{"kind":"textbox","id":"sh/7698f214","slide":6,"text":"结果可追溯","textPreview":"结果可追溯","textChars":5,"textLines":1,"bbox":[964,472,210,28]}
+{"kind":"textbox","id":"sh/m5076xkj","slide":6,"text":"CampusAgent","textPreview":"CampusAgent","textChars":11,"textLines":1,"bbox":[64,680,200,18]}
+{"kind":"textbox","id":"sh/2dkbalg3","slide":6,"text":"06","textPreview":"06","textChars":2,"textLines":1,"bbox":[1180,680,40,18]}
+{"kind":"notes","id":"nt/x8f69ofe","slide":6,"text":"echo 把 CampusAgent 的多人协作能力变成可运行产品。用户只向自己的 Agent 说真话，Agent 用最小必要信息协商，结果再交回每个人确认。\n\n[Sources]\n- https://github.com/SWFann/CampusAgent\n- Echo 本地演示：http://127.0.0.1:8792/rooms"}
+{"kind":"slide","id":"sl/gnmp4jqx","slide":7,"title":"07  实际演示","textShapes":14}
+{"kind":"textbox","id":"sh/id4ju1oz","slide":7,"text":"07  实际演示","textPreview":"07  实际演示","textChars":8,"textLines":1,"bbox":[64,38,420,28]}
+{"kind":"textbox","id":"sh/cb2tkvap","slide":7,"text":"先把真实要求，安全地交给自己的 Agent","textPreview":"先把真实要求，安全地交给自己的 Agent","textChars":21,"textLines":1,"bbox":[64,84,1148,70]}
+{"kind":"shape","id":"sh/dcbud0ra","slide":7,"bbox":[64,188,610,424]}
+{"kind":"textbox","id":"sh/zedcfa9g","slide":7,"text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[734,196,72,36]}
+{"kind":"textbox","id":"sh/kzmdova1","slide":7,"text":"进入协商房间","textPreview":"进入协商房间","textChars":6,"textLines":1,"bbox":[820,198,360,34]}
+{"kind":"shape","id":"sh/l0vuh0rm","slide":7,"bbox":[734,254,434,3]}
+{"kind":"textbox","id":"sh/eh0ba1sr","slide":7,"text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[734,286,72,36]}
+{"kind":"textbox","id":"sh/fi9c369c","slide":7,"text":"描述目标与真实限制","textPreview":"描述目标与真实限制","textChars":9,"textLines":1,"bbox":[820,288,360,34]}
+{"kind":"shape","id":"sh/baxkjqlk","slide":7,"bbox":[734,344,434,3]}
+{"kind":"textbox","id":"sh/a9ojq5kz","slide":7,"text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[734,376,72,36]}
+{"kind":"textbox","id":"sh/xcz2l03q","slide":7,"text":"确认 Agent 的理解","textPreview":"确认 Agent 的理解","textChars":12,"textLines":1,"bbox":[820,378,360,34]}
+{"kind":"shape","id":"sh/cbq1sv25","slide":7,"bbox":[734,474,434,112]}
+{"kind":"textbox","id":"sh/n6x0fqlo","slide":7,"text":"公开偏好","textPreview":"公开偏好","textChars":4,"textLines":1,"bbox":[758,496,112,26]}
+{"kind":"textbox","id":"sh/25ojml43","slide":7,"text":"可协商","textPreview":"可协商","textChars":3,"textLines":1,"bbox":[902,496,92,26]}
+{"kind":"textbox","id":"sh/p8fih03e","slide":7,"text":"隐私底线","textPreview":"隐私底线","textChars":4,"textLines":1,"bbox":[1020,496,118,26]}
+{"kind":"textbox","id":"sh/o761ov2t","slide":7,"text":"由本人确认后，Agent 才能代表发言","textPreview":"由本人确认后，Agent 才能代表发言","textChars":19,"textLines":1,"bbox":[758,544,386,26]}
+{"kind":"textbox","id":"sh/f2d0b6lc","slide":7,"text":"CampusAgent","textPreview":"CampusAgent","textChars":11,"textLines":1,"bbox":[64,680,200,18]}
+{"kind":"textbox","id":"sh/eh4jil4r","slide":7,"text":"07","textPreview":"07","textChars":2,"textLines":1,"bbox":[1180,680,40,18]}
+{"kind":"image","id":"im/gb25wj6t","slide":7,"name":"","geometry":"roundRect","alt":"CampusAgent 产品工作台、个人 Agent 与组织协作界面","bbox":[82,238.46,574,323.07]}
+{"kind":"notes","id":"nt/gnmp4jqx","slide":7,"text":"演示第一步：用户进入个人工作台，在私有界面表达目标与真实限制，确认 Agent 的理解后再授权代表。\n\n[Sources]\n- CampusAgent_PPT_v5.pdf，第 5、7 页（用户提供）\n- CampusAgent 本地项目 README.md 与产品文档"}
+{"kind":"slide","id":"sl/fu1gfa1s","slide":8,"title":"08  实际演示","textShapes":9}
+{"kind":"textbox","id":"sh/1k7edwv2","slide":8,"text":"08  实际演示","textPreview":"08  实际演示","textChars":8,"textLines":1,"bbox":[64,38,420,28]}
+{"kind":"textbox","id":"sh/18byd4zy","slide":8,"text":"Agent 并行协商，最终结果回到真人","textPreview":"Agent 并行协商，最终结果回到真人","textChars":19,"textLines":1,"bbox":[64,84,1148,70]}
+{"kind":"textbox","id":"sh/g72x4zyd","slide":8,"text":"A","textPreview":"A","textChars":1,"textLines":1,"bbox":[64,178,44,34]}
+{"kind":"textbox","id":"sh/ri9g7uhw","slide":8,"text":"实时协商","textPreview":"实时协商","textChars":4,"textLines":1,"bbox":[116,180,240,30]}
+{"kind":"shape","id":"sh/6h0fypgb","slide":8,"bbox":[64,230,530,334]}
+{"kind":"textbox","id":"sh/sjix0zy1","slide":8,"text":"B","textPreview":"B","textChars":1,"textLines":1,"bbox":[656,178,44,34]}
+{"kind":"textbox","id":"sh/je9g3ahk","slide":8,"text":"真人确认","textPreview":"真人确认","textChars":4,"textLines":1,"bbox":[708,180,240,30]}
+{"kind":"shape","id":"sh/id0fu50z","slide":8,"bbox":[656,230,560,334]}
+{"kind":"shape","id":"sh/98rehwve","slide":8,"bbox":[166,604,948,42]}
+{"kind":"textbox","id":"sh/m5gvmhwn","slide":8,"text":"并行提案 → 交叉评价 → 最优方案 → 接受 / 拒绝 / 再协商","textPreview":"并行提案 → 交叉评价 → 最优方案 → 接受 / 拒绝 / 再协商","textChars":34,"textLines":1,"bbox":[192,614,896,22]}
+{"kind":"textbox","id":"sh/n6pwfmd8","slide":8,"text":"CampusAgent","textPreview":"CampusAgent","textChars":11,"textLines":1,"bbox":[64,680,200,18]}
+{"kind":"textbox","id":"sh/0jydkreh","slide":8,"text":"08","textPreview":"08","textChars":2,"textLines":1,"bbox":[1180,680,40,18]}
+{"kind":"image","id":"im/1svqhoje","slide":8,"name":"","geometry":"roundRect","alt":"用户在私有界面确认授权并提交真实约束","bbox":[80,281.04,498,231.91]}
+{"kind":"image","id":"im/0rmpoj2t","slide":8,"name":"","geometry":"roundRect","alt":"Agent 形成候选结果并交回用户确认","bbox":[672,263.53,528,266.93]}
+{"kind":"notes","id":"nt/fu1gfa1s","slide":8,"text":"演示第二步：Agent 在授权边界内生成候选并参与协作；结果必须回到真人接受、拒绝或继续协商。\n\n[Sources]\n- CampusAgent_PPT_v5.pdf，第 7 页（用户提供）\n- CampusAgent 本地项目 README.md 与产品文档"}
+{"kind":"slide","id":"sl/udsvah03","slide":9,"title":"09  未来计划","textShapes":18}
+{"kind":"textbox","id":"sh/ml8j6p8n","slide":9,"text":"09  未来计划","textPreview":"09  未来计划","textChars":8,"textLines":1,"bbox":[64,38,420,28]}
+{"kind":"textbox","id":"sh/1cfmhgne","slide":9,"text":"从校园共识，走向校园协作基础设施","textPreview":"从校园共识，走向校园协作基础设施","textChars":16,"textLines":1,"bbox":[64,104,1080,64]}
+{"kind":"textbox","id":"sh/0b65obm9","slide":9,"text":"先跑通人与 Agent 的关系，再接入组织与正式服务。","textPreview":"先跑通人与 Agent 的关系，再接入组织与正式服务。","textChars":27,"textLines":1,"bbox":[64,184,760,30]}
+{"kind":"shape","id":"sh/nex4jq5k","slide":9,"bbox":[64,282,314,238]}
+{"kind":"textbox","id":"sh/mdonql4z","slide":9,"text":"现在","textPreview":"现在","textChars":2,"textLines":1,"bbox":[92,306,258,24]}
+{"kind":"textbox","id":"sh/9gzml0nq","slide":9,"text":"echo","textPreview":"echo","textChars":4,"textLines":1,"bbox":[92,358,258,44]}
+{"kind":"textbox","id":"sh/ofq5svm5","slide":9,"text":"多人共识\n真实演示","textPreview":"多人共识 | 真实演示","textChars":9,"textLines":2,"bbox":[92,430,258,58]}
+{"kind":"textbox","id":"sh/bih4na5w","slide":9,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[394,360,56,44]}
+{"kind":"shape","id":"sh/ah8nu54b","slide":9,"bbox":[478,254,324,294]}
+{"kind":"textbox","id":"sh/oza1gfyh","slide":9,"text":"下一步","textPreview":"下一步","textChars":3,"textLines":1,"bbox":[506,278,268,24]}
+{"kind":"textbox","id":"sh/p0ji9kf2","slide":9,"text":"校园试点","textPreview":"校园试点","textChars":4,"textLines":1,"bbox":[506,330,268,44]}
+{"kind":"textbox","id":"sh/2xsjepgb","slide":9,"text":"宿舍 · 课程\n社团 · 项目组","textPreview":"宿舍 · 课程 | 社团 · 项目组","textChars":16,"textLines":2,"bbox":[506,402,268,58]}
+{"kind":"textbox","id":"sh/3y107axw","slide":9,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[818,360,56,44]}
+{"kind":"shape","id":"sh/cnu1kzyd","slide":9,"bbox":[902,282,314,238]}
+{"kind":"textbox","id":"sh/do3id4fy","slide":9,"text":"之后","textPreview":"之后","textChars":2,"textLines":1,"bbox":[930,306,258,24]}
+{"kind":"textbox","id":"sh/qlcjipgn","slide":9,"text":"平台接入","textPreview":"平台接入","textChars":4,"textLines":1,"bbox":[930,358,258,44]}
+{"kind":"textbox","id":"sh/bml0buxs","slide":9,"text":"校园服务\n授权 · 审计 · 执行","textPreview":"校园服务 | 授权 · 审计 · 执行","textChars":17,"textLines":2,"bbox":[930,430,258,58]}
+{"kind":"shape","id":"sh/0ru1ozyp","slide":9,"bbox":[144,596,992,50]}
+{"kind":"textbox","id":"sh/lsn2h4fa","slide":9,"text":"一个学生，一个 Agent；一个校园，一张协作网络","textPreview":"一个学生，一个 Agent；一个校园，一张协作网络","textChars":25,"textLines":1,"bbox":[170,608,940,26]}
+{"kind":"textbox","id":"sh/98ji147e","slide":9,"text":"暨南大学 WNDS 团队","textPreview":"暨南大学 WNDS 团队","textChars":12,"textLines":1,"bbox":[930,654,286,24]}
+{"kind":"textbox","id":"sh/87a18zqt","slide":9,"text":"CampusAgent","textPreview":"CampusAgent","textChars":11,"textLines":1,"bbox":[64,680,200,18]}
+{"kind":"textbox","id":"sh/76h0zup8","slide":9,"text":"09","textPreview":"09","textChars":2,"textLines":1,"bbox":[1180,680,40,18]}
+{"kind":"notes","id":"nt/udsvah03","slide":9,"text":"路线很清楚：先用 echo 验证人与 Agent 的协作关系；再进入宿舍、课程和社团；最终接入 CampusAgent 的身份、组织、授权、审计和正式校园服务。\n\n[Sources]\n- https://github.com/SWFann/CampusAgent\n- https://github.com/SWFann/CampusAgent/blob/main/docs/product/PROJECT_OVERVIEW.md"}

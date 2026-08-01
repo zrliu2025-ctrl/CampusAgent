@@ -1,10 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "@/components/app/AppShell";
+import { useAuth } from "@/lib/auth";
+import { readCompetitionDemo, updateCompetitionDemo } from "@/lib/demoJourney";
 
 type TaskStatus = "DRAFT" | "NEEDS_CONFIRMATION" | "RUNNING" | "WAITING" | "SCHEDULED" | "COMPLETED" | "CANCELLED";
+type CertificatePhase = "INTRO" | "REVIEW" | "REASONING" | "CONFIRM" | "GENERATING" | "DONE";
 
 interface AgentTask {
   id: string;
@@ -34,29 +38,41 @@ const CREATE_TEMPLATE_DETAILS: Record<string, { goal: string; category: string; 
   schedule: { goal: "查询并整理我的课程、考试时间和上课地点。", category: "课程查询", owner: "个人 Agent", dataUsed: ["个人课表", "考试安排", "校区信息"] },
   digest: { goal: "整理学院、班级和个人通知，生成一份重点摘要。", category: "消息整理", owner: "个人 Agent", dataUsed: ["校园通知", "班级消息", "个人待办"] },
   leave: { goal: "准备课程请假申请草稿，并在提交前让我最终确认。", category: "学生事务", owner: "学生工作办公室", dataUsed: ["姓名", "学号", "课程安排"] },
-  certificate: { goal: "核对学籍信息并生成在读证明申请草稿。", category: "证明申请", owner: "教务处", dataUsed: ["姓名", "学号", "学院", "在读状态"] },
+  certificate: { goal: "核对学籍信息并生成在读证明申请草稿。", category: "证明申请", owner: "教务处", dataUsed: ["姓名", "学号", "学院", "专业", "在读状态"] },
   venue: { goal: "筛选符合时间和人数要求的可预约校园场地。", category: "场地预约", owner: "校园场地服务", dataUsed: ["预约时段", "参与人数", "校区"] },
   repair: { goal: "创建宿舍报修任务，整理问题描述和可上门时间。", category: "宿舍服务", owner: "后勤服务中心", dataUsed: ["宿舍楼栋", "房间号", "联系电话"] },
 };
+
+const CERTIFICATE_REASONING_STEPS = [
+  { title: "理解办理意图", detail: "识别为“中文在读证明 · 实习材料”，无需向你追问其他信息。", source: "任务理解模型" },
+  { title: "检查最小数据权限", detail: "仅申请姓名、学号、学院、专业与在读状态 5 个字段。", source: "权限策略 Agent" },
+  { title: "连接教务学籍服务", detail: "正在调用演示学籍接口，未访问个人对话或心理健康数据。", source: "校园服务连接器" },
+  { title: "校验学籍状态", detail: "学号与学院信息一致，当前状态为在籍，满足生成草稿条件。", source: "规则校验 Agent" },
+  { title: "组织证明草稿", detail: "按暨南大学证明模板整理正文，保留演示水印与人工确认位。", source: "文档生成 Agent" },
+];
+
+const CERTIFICATE_PDF_STEPS = [
+  { title: "写入已确认内容", detail: "将你确认的申请信息写入 A4 中文模板。", source: "文档生成 Agent" },
+  { title: "添加演示标识", detail: "加入“非官方证明”水印，避免与真实行政文件混淆。", source: "安全策略 Agent" },
+  { title: "封装并核验 PDF", detail: "检查页面、字体和文件完整性，生成可下载演示件。", source: "文件校验器" },
+];
 
 const INITIAL_TASKS: AgentTask[] = [
   {
     id: "certificate",
     title: "申请在读证明",
-    description: "已根据学籍信息生成申请草稿，正在等待你确认用途和接收方式。",
+    description: "完整演示尚未开始。Agent 将先核对授权，再自动办理并等待你最终确认。",
     category: "证明申请",
-    status: "NEEDS_CONFIRMATION",
-    statusLabel: "需要确认",
-    updatedAt: "10:23",
+    status: "DRAFT",
+    statusLabel: "准备开始",
+    updatedAt: "刚刚",
     owner: "教务处",
     timeline: [
-      { time: "10:20", title: "任务已创建", detail: "你从快捷任务发起了在读证明申请", done: true },
-      { time: "10:21", title: "已读取必要信息", detail: "读取姓名、学号、学院和在读状态", done: true },
-      { time: "10:22", title: "已生成申请草稿", detail: "用途：实习材料；接收方式：电子版", done: true },
-      { time: "10:23", title: "等待你的确认", detail: "确认后才会进入模拟提交步骤", done: false },
-      { time: "—", title: "尚未提交", detail: "Agent 不会代替你做最终决定", done: false },
+      { time: "现在", title: "等待你发起", detail: "开始后先说明目标和本次所需数据", done: false },
+      { time: "—", title: "尚未读取学籍信息", detail: "未经授权，Agent 不会访问学籍字段", done: false },
+      { time: "—", title: "尚未生成证明", detail: "最终生成仍需要你本人确认", done: false },
     ],
-    dataUsed: ["姓名", "学号", "学院", "在读状态"],
+    dataUsed: ["姓名", "学号", "学院", "专业", "在读状态"],
     dataExcluded: ["个人对话", "个人知识库", "心理健康信息"],
   },
   {
@@ -166,6 +182,9 @@ function AgentTasksContent() {
   const [showLaunchNote, setShowLaunchNote] = useState(false);
   const [certificateAuthorized, setCertificateAuthorized] = useState(false);
   const [certificateGenerated, setCertificateGenerated] = useState(false);
+  const [certificatePhase, setCertificatePhase] = useState<CertificatePhase>("INTRO");
+  const [certificateProgress, setCertificateProgress] = useState(0);
+  const certificateTimersRef = useRef<number[]>([]);
   const [cancelConfirmTaskId, setCancelConfirmTaskId] = useState<string | null>(null);
   const [showCreateDrawer, setShowCreateDrawer] = useState(false);
   const [createMode, setCreateMode] = useState<"TEMPLATE" | "CUSTOM">("TEMPLATE");
@@ -177,6 +196,7 @@ function AgentTasksContent() {
   const [createRecurrence, setCreateRecurrence] = useState("每个工作日 07:30");
   const [createNotify, setCreateNotify] = useState(true);
   const [createAuthorized, setCreateAuthorized] = useState(false);
+  const [isCompetitionDemo, setIsCompetitionDemo] = useState(false);
 
   const filteredTasks = useMemo(
     () => activeFilter === "ALL" ? tasks : tasks.filter((task) => task.status === activeFilter),
@@ -185,6 +205,42 @@ function AgentTasksContent() {
   const selectedTask = tasks.find((task) => task.id === selectedTaskId) ?? tasks[0];
   const activeTimelineIndex = selectedTask.timeline.findIndex((step) => !step.done);
   const selectedCreateDetails = CREATE_TEMPLATE_DETAILS[createTemplateId];
+  const certificatePhaseOrder: CertificatePhase[] = ["INTRO", "REVIEW", "REASONING", "CONFIRM", "GENERATING", "DONE"];
+  const certificatePhaseIndex = certificatePhaseOrder.indexOf(certificatePhase);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const demo = params.get("demo") === "on";
+    const requestedTask = params.get("task");
+    if (demo) {
+      setIsCompetitionDemo(true);
+      updateCompetitionDemo({ started: true, workspaceVisited: true, certificateGenerated: false });
+    }
+    if (requestedTask && INITIAL_TASKS.some((task) => task.id === requestedTask)) {
+      setSelectedTaskId(requestedTask);
+    }
+    if (!demo && readCompetitionDemo().certificateGenerated) {
+      setCertificateAuthorized(true);
+      setCertificateGenerated(true);
+      setCertificatePhase("DONE");
+      setTasks((current) => current.map((task) => task.id === "certificate" ? {
+        ...task,
+        status: "COMPLETED",
+        statusLabel: "已完成",
+        updatedAt: "刚刚",
+        receipt: "JNU-DEMO-20260721-018",
+        description: "演示在读证明 PDF 已生成，可预览或下载；未向真实校园系统提交。",
+        timeline: [
+          ...task.timeline.filter((step) => step.title !== "尚未提交").map((step) => ({ ...step, done: true })),
+          { time: "刚刚", title: "PDF 已生成", detail: "已生成本地演示回执，未提交真实申请", done: true },
+        ],
+      } : task));
+    }
+  }, []);
+
+  useEffect(() => () => {
+    certificateTimersRef.current.forEach((timer) => window.clearTimeout(timer));
+  }, []);
 
   useEffect(() => {
     if (!showCreateDrawer) return;
@@ -287,9 +343,143 @@ function AgentTasksContent() {
     window.setTimeout(() => setShowLaunchNote(false), 2400);
   };
 
+  const clearCertificateTimers = () => {
+    certificateTimersRef.current.forEach((timer) => window.clearTimeout(timer));
+    certificateTimersRef.current = [];
+  };
+
+  const updateCertificateTask = (patch: Partial<AgentTask>) => {
+    setTasks((current) => current.map((task) => task.id === "certificate" ? { ...task, ...patch } : task));
+  };
+
+  const startCertificateReview = () => {
+    clearCertificateTimers();
+    setCertificatePhase("REVIEW");
+    setCertificateAuthorized(false);
+    setCertificateProgress(0);
+    updateCertificateTask({
+      status: "DRAFT",
+      statusLabel: "等待授权",
+      updatedAt: "刚刚",
+      description: "请先选择证明用途并核对本次最小数据范围，授权后 Agent 才会开始办理。",
+      timeline: [
+        { time: "刚刚", title: "任务已创建", detail: "目标：申请中文在读证明，用于实习材料", done: true },
+        { time: "现在", title: "等待数据授权", detail: "请核对用途和本次必要字段", done: false },
+        { time: "—", title: "Agent 尚未开始办理", detail: "授权后将自动推进，无需反复点击", done: false },
+      ],
+    });
+  };
+
+  const startCertificateReasoning = () => {
+    if (!certificateAuthorized) return;
+    clearCertificateTimers();
+    setCertificatePhase("REASONING");
+    setCertificateProgress(0);
+    updateCertificateTask({
+      status: "RUNNING",
+      statusLabel: "Agent 办理中",
+      updatedAt: "刚刚",
+      description: "Agent 正在理解需求、检查权限并连接演示教务系统，请稍候。",
+      timeline: [
+        { time: "刚刚", title: "你已授权必要字段", detail: "授权范围：姓名、学号、学院、专业、在读状态", done: true },
+        { time: "进行中", title: "Agent 正在办理", detail: "正在理解需求并调用校园服务", done: false },
+        { time: "—", title: "等待生成申请草稿", detail: "完成后会停在本人确认环节", done: false },
+      ],
+    });
+    CERTIFICATE_REASONING_STEPS.forEach((_, index) => {
+      const timer = window.setTimeout(() => setCertificateProgress(index + 1), 900 + index * 1050);
+      certificateTimersRef.current.push(timer);
+    });
+    const completeTimer = window.setTimeout(() => {
+      setCertificatePhase("CONFIRM");
+      setCertificateProgress(CERTIFICATE_REASONING_STEPS.length);
+      updateCertificateTask({
+        status: "NEEDS_CONFIRMATION",
+        statusLabel: "需要本人确认",
+        updatedAt: "刚刚",
+        description: "Agent 已完成学籍校验并生成证明草稿，等待你最终确认后生成 PDF。",
+        timeline: [
+          { time: "刚刚", title: "已获得本次授权", detail: "仅使用 5 项必要学籍字段", done: true },
+          { time: "刚刚", title: "已完成学籍校验", detail: "演示学籍接口返回：当前在籍", done: true },
+          { time: "刚刚", title: "已生成证明草稿", detail: "中文 · A4 · 实习材料演示", done: true },
+          { time: "现在", title: "等待你的最终确认", detail: "确认后才会生成 PDF 文件", done: false },
+        ],
+      });
+    }, 900 + CERTIFICATE_REASONING_STEPS.length * 1050);
+    certificateTimersRef.current.push(completeTimer);
+  };
+
+  const finishCertificateGeneration = () => {
+    setCertificateGenerated(true);
+    setCertificatePhase("DONE");
+    setCertificateProgress(CERTIFICATE_PDF_STEPS.length);
+    updateCompetitionDemo({ started: true, workspaceVisited: true, certificateGenerated: true });
+    updateCertificateTask({
+      status: "COMPLETED",
+      statusLabel: "已完成",
+      updatedAt: "刚刚",
+      receipt: "JNU-DEMO-20260721-018",
+      description: "演示在读证明 PDF 已生成，可预览或下载；未向真实校园系统提交。",
+      timeline: [
+        { time: "刚刚", title: "已完成需求与权限核对", detail: "只使用本任务所需的 5 项学籍字段", done: true },
+        { time: "刚刚", title: "已校验在读状态", detail: "演示学籍服务返回：在籍", done: true },
+        { time: "刚刚", title: "你已确认生成", detail: "重要操作由申请人本人最终确认", done: true },
+        { time: "刚刚", title: "PDF 已生成", detail: "演示文件已完成水印与完整性检查", done: true },
+      ],
+    });
+  };
+
+  const startCertificatePdfGeneration = () => {
+    clearCertificateTimers();
+    setCertificatePhase("GENERATING");
+    setCertificateProgress(0);
+    updateCertificateTask({
+      status: "RUNNING",
+      statusLabel: "正在生成 PDF",
+      updatedAt: "刚刚",
+      description: "你已完成最终确认，Agent 正在生成并核验演示 PDF。",
+      timeline: [
+        { time: "刚刚", title: "已完成需求与权限核对", detail: "只使用本任务所需的 5 项学籍字段", done: true },
+        { time: "刚刚", title: "已校验在读状态", detail: "演示学籍服务返回：在籍", done: true },
+        { time: "刚刚", title: "你已确认生成", detail: "重要操作由申请人本人最终确认", done: true },
+        { time: "进行中", title: "正在生成并核验 PDF", detail: "写入模板、添加演示水印并检查文件完整性", done: false },
+      ],
+    });
+    CERTIFICATE_PDF_STEPS.forEach((_, index) => {
+      const timer = window.setTimeout(() => setCertificateProgress(index + 1), 700 + index * 950);
+      certificateTimersRef.current.push(timer);
+    });
+    const completeTimer = window.setTimeout(finishCertificateGeneration, 700 + CERTIFICATE_PDF_STEPS.length * 950);
+    certificateTimersRef.current.push(completeTimer);
+  };
+
+  const restartCertificateDemo = () => {
+    clearCertificateTimers();
+    setCertificateAuthorized(false);
+    setCertificateGenerated(false);
+    setCertificatePhase("INTRO");
+    setCertificateProgress(0);
+    updateCompetitionDemo({ certificateGenerated: false });
+    updateCertificateTask({
+      status: "DRAFT",
+      statusLabel: "准备开始",
+      updatedAt: "刚刚",
+      receipt: undefined,
+      description: "完整演示尚未开始。Agent 将先核对授权，再自动办理并等待你最终确认。",
+      timeline: [
+        { time: "现在", title: "等待你发起", detail: "开始后先说明目标和本次所需数据", done: false },
+        { time: "—", title: "尚未读取学籍信息", detail: "未经授权，Agent 不会访问学籍字段", done: false },
+        { time: "—", title: "尚未生成证明", detail: "最终生成仍需要你本人确认", done: false },
+      ],
+    });
+  };
+
   const confirmSelectedTask = () => {
     if (selectedTask.id === "certificate" && !certificateAuthorized) return;
-    if (selectedTask.id === "certificate") setCertificateGenerated(true);
+    if (selectedTask.id === "certificate") {
+      startCertificatePdfGeneration();
+      return;
+    }
     setTasks((current) => current.map((task) => task.id === selectedTask.id ? {
       ...task,
       status: "COMPLETED",
@@ -319,8 +509,11 @@ function AgentTasksContent() {
       ],
     } : task));
     if (selectedTask.id === "certificate") {
+      clearCertificateTimers();
       setCertificateAuthorized(false);
       setCertificateGenerated(false);
+      setCertificatePhase("INTRO");
+      setCertificateProgress(0);
     }
     setCancelConfirmTaskId(null);
   };
@@ -344,6 +537,14 @@ function AgentTasksContent() {
           <div><span>AGENT TASKS</span><h1 id="agent-task-title">把校园事务交给 Agent 跟进</h1><p>选择一个任务，Agent 会先收集必要信息、生成草稿并展示执行过程；提交、发送等重要操作仍由你最终确认。</p></div>
           <aside><strong>{tasks.filter((task) => task.status === "NEEDS_CONFIRMATION").length}</strong><span>项任务需要你确认</span></aside>
         </section>
+
+        {isCompetitionDemo && (
+          <section className={`agent-task-demo-guide${certificateGenerated ? " is-complete" : ""}`} aria-label="比赛演示主线">
+            <span>{certificateGenerated ? "✓" : "2"}</span>
+            <div><small>比赛主线 · 第 2 步</small><strong>{certificateGenerated ? "个人校园事务已经完成" : "观看 Agent 从授权到生成 PDF 的完整办理过程"}</strong><p>{certificateGenerated ? "演示 PDF 已生成。下一步让 Alice 授权个人 Agent 参与宿舍共识安排。" : "中间步骤会自动推进并实时展示；学籍查询前和 PDF 生成前，仍由学生本人确认。"}</p></div>
+            {certificateGenerated ? <Link href="/scenes/dormitory-match?demo=on">继续宿舍共识安排 <i>→</i></Link> : <a href="#certificate-demo-title">查看完整办理流程 <i>↓</i></a>}
+          </section>
+        )}
 
         <section className="agent-task-launch" aria-labelledby="quick-task-title">
           <header><div><span>QUICK START</span><h2 id="quick-task-title">快速发起</h2></div><p>{showLaunchNote ? "已为你打开对应任务详情" : "不用重复输入常见事务"}</p></header>
@@ -390,16 +591,33 @@ function AgentTasksContent() {
             {selectedTask.id === "certificate" && selectedTask.status !== "CANCELLED" && (
               <section className={`agent-certificate-demo${certificateGenerated ? " is-generated" : ""}`} aria-labelledby="certificate-demo-title">
                 <header>
-                  <div><span>ENROLLMENT CERTIFICATE DEMO</span><h3 id="certificate-demo-title">申请在读证明</h3><p>Agent 已整理必要信息，请核对后生成带演示标识的 PDF。</p></div>
+                  <div><span>ENROLLMENT CERTIFICATE · FULL DEMO</span><h3 id="certificate-demo-title">申请在读证明</h3><p>从需求理解、授权、学籍校验到本人确认，完整展示 Agent 办理过程。</p></div>
                   <ol aria-label="证明生成步骤">
-                    <li className="is-done"><i>1</i><span>核对信息</span></li>
-                    <li className={certificateAuthorized || certificateGenerated ? "is-done" : "is-current"}><i>2</i><span>确认生成</span></li>
-                    <li className={certificateGenerated ? "is-done" : ""}><i>3</i><span>下载 PDF</span></li>
+                    {[
+                      { index: 0, label: "发起需求" },
+                      { index: 1, label: "授权核对" },
+                      { index: 2, label: "Agent 办理" },
+                      { index: 3, label: "本人确认" },
+                      { index: 5, label: "获取 PDF" },
+                    ].map((step) => {
+                      const done = certificatePhaseIndex > step.index || (step.index === 5 && certificatePhase === "DONE");
+                      const current = certificatePhaseIndex === step.index || (step.index === 5 && certificatePhase === "GENERATING");
+                      return <li key={step.label} className={done ? "is-done" : current ? "is-current" : ""}><i>{done ? "✓" : step.index === 5 ? "5" : step.index + 1}</i><span>{step.label}</span></li>;
+                    })}
                   </ol>
                 </header>
 
-                {!certificateGenerated ? (
+                {certificatePhase === "INTRO" && (
+                  <div className="agent-certificate-start">
+                    <div className="agent-certificate-start-copy"><span aria-hidden="true">证</span><div><small>完整流程演示 · 约 12 秒</small><h4>让 Agent 帮我申请一份在读证明</h4><p>用途为实习材料，生成中文 A4 PDF。Agent 会在获得授权后自动办理，并在生成文件前停下来等你确认。</p></div></div>
+                    <div className="agent-certificate-start-plan"><span><i>1</i><strong>先核对权限</strong><small>未授权不读取学籍</small></span><span><i>2</i><strong>Agent 自动办理</strong><small>过程实时可见</small></span><span><i>3</i><strong>本人最终确认</strong><small>不会替你做决定</small></span></div>
+                    <button type="button" onClick={startCertificateReview}>开始完整演示 <i aria-hidden="true">→</i></button>
+                  </div>
+                )}
+
+                {certificatePhase === "REVIEW" && (
                   <div className="agent-certificate-review">
+                    <div className="agent-certificate-stage-title"><span>第 1 个确认点</span><div><strong>核对目标与最小数据范围</strong><p>确认后 Agent 才会访问演示学籍服务。</p></div></div>
                     <dl>
                       <div><dt>申请人</dt><dd>Alice Chen（演示学生）</dd></div>
                       <div><dt>学号</dt><dd>2026100001</dd></div>
@@ -413,14 +631,43 @@ function AgentTasksContent() {
                     </div>
                     <label className="agent-certificate-consent">
                       <input type="checkbox" checked={certificateAuthorized} onChange={(event) => setCertificateAuthorized(event.target.checked)} />
-                      <span><strong>我已核对以上演示信息，并授权本任务使用这些字段生成 PDF</strong><small>不会读取个人对话、个人知识库或心理健康信息。</small></span>
+                      <span><strong>我同意本任务读取以上 5 项必要字段</strong><small>仅用于本次演示办理；不会读取个人对话、个人知识库或心理健康信息。</small></span>
                     </label>
+                    <div className="agent-certificate-review-action"><p><strong>授权后会发生什么？</strong><span>Agent 自动完成理解、查询和校验，生成草稿后再请你确认。</span></p><button type="button" onClick={startCertificateReasoning} disabled={!certificateAuthorized}>授权并开始办理 <i aria-hidden="true">→</i></button></div>
                   </div>
-                ) : (
+                )}
+
+                {(certificatePhase === "REASONING" || certificatePhase === "GENERATING") && (
+                  <div className="agent-certificate-runtime" aria-live="polite">
+                    <header>
+                      <div className="agent-certificate-model-orb" aria-hidden="true"><span>AI</span><i /><i /><i /></div>
+                      <div><small>{certificatePhase === "REASONING" ? "PERSONAL AGENT · CAMPUS SERVICE" : "DOCUMENT AGENT · PDF PIPELINE"}</small><h4>{certificatePhase === "REASONING" ? "Agent 正在办理，请稍候" : "正在生成并核验 PDF"}</h4><p>{certificatePhase === "REASONING" ? "已获得你的本次授权，中间步骤会自动推进。" : "你已完成最终确认，文件生成后会自动出现。"}</p></div>
+                      <span className="agent-certificate-live"><i aria-hidden="true" />实时工作中</span>
+                    </header>
+                    <ol>
+                      {(certificatePhase === "REASONING" ? CERTIFICATE_REASONING_STEPS : CERTIFICATE_PDF_STEPS).map((step, index) => {
+                        const done = index < certificateProgress;
+                        const current = index === certificateProgress;
+                        return <li key={step.title} className={done ? "is-done" : current ? "is-current" : ""}><i aria-hidden="true">{done ? "✓" : current ? "" : index + 1}</i><div><span>{step.source}</span><strong>{step.title}</strong><p>{step.detail}</p></div>{current && <em><b /><b /><b /></em>}</li>;
+                      })}
+                    </ol>
+                    <footer><span aria-hidden="true">盾</span><p><strong>展示可审计的工作状态</strong><small>这里呈现 Agent 的步骤、数据来源与结果，不展示或伪造模型的隐藏思维链。</small></p></footer>
+                  </div>
+                )}
+
+                {certificatePhase === "CONFIRM" && (
+                  <div className="agent-certificate-draft">
+                    <header><span aria-hidden="true">✓</span><div><small>Agent 办理阶段完成</small><h4>证明草稿已经准备好，等待本人确认</h4><p>Agent 已完成必要字段查询与规则校验，但还没有生成最终文件。</p></div></header>
+                    <div className="agent-certificate-draft-grid"><span><small>证明对象</small><strong>Alice Chen · 2026100001</strong></span><span><small>学籍结论</small><strong>信息科学技术学院 · 在籍</strong></span><span><small>用途与格式</small><strong>实习材料 · 中文 A4 PDF</strong></span><span><small>文件标识</small><strong>演示件 · 非官方证明水印</strong></span></div>
+                    <div className="agent-certificate-confirm-note"><span>!</span><p><strong>第 2 个确认点</strong><small>请在页面底部点击“确认并生成 PDF”。没有你的确认，Agent 不会继续。</small></p></div>
+                  </div>
+                )}
+
+                {certificatePhase === "DONE" && (
                   <div className="agent-certificate-result">
                     <span aria-hidden="true">PDF</span>
                     <div><small>已生成 · JNU-DEMO-20260721-018</small><strong>在读证明（演示件）.pdf</strong><p>A4 · 中文 · 约 151 KB · 带“非官方证明”水印</p></div>
-                    <div><a href="/demo/enrollment-certificate-demo.pdf" target="_blank" rel="noreferrer">预览 PDF</a><a className="is-primary" href="/demo/enrollment-certificate-demo.pdf" download="暨南大学在读证明-演示件.pdf">下载 PDF</a></div>
+                    <div><button type="button" onClick={restartCertificateDemo}>重新演示</button><a href="/demo/enrollment-certificate-demo.pdf" target="_blank" rel="noreferrer">预览 PDF</a><a className="is-primary" href="/demo/enrollment-certificate-demo.pdf" download="暨南大学在读证明-演示件.pdf">下载 PDF</a></div>
                   </div>
                 )}
 
@@ -445,7 +692,7 @@ function AgentTasksContent() {
               {cancelConfirmTaskId === selectedTask.id ? (
                 <div className="agent-task-cancel-confirm" role="status"><span>确认取消这项任务？</span><button type="button" onClick={() => setCancelConfirmTaskId(null)}>继续任务</button><button type="button" className="is-danger" onClick={cancelSelectedTask}>确认取消</button></div>
               ) : selectedTask.status !== "COMPLETED" && selectedTask.status !== "CANCELLED" ? (
-                <div><button type="button" className="is-cancel" onClick={() => setCancelConfirmTaskId(selectedTask.id)}>取消任务</button>{selectedTask.status === "NEEDS_CONFIRMATION" && <button type="button" className="is-primary" onClick={confirmSelectedTask} disabled={selectedTask.id === "certificate" && !certificateAuthorized}>{selectedTask.id === "certificate" ? "生成演示证明" : "确认演示提交"}</button>}</div>
+                <div><button type="button" className="is-cancel" onClick={() => setCancelConfirmTaskId(selectedTask.id)}>取消任务</button>{selectedTask.status === "NEEDS_CONFIRMATION" && <button type="button" className="is-primary" onClick={confirmSelectedTask} disabled={selectedTask.id === "certificate" && certificatePhase !== "CONFIRM"}>{selectedTask.id === "certificate" ? "确认并生成 PDF" : "确认演示提交"}</button>}</div>
               ) : null}
             </footer>
           </article>
@@ -513,5 +760,15 @@ function AgentTasksContent() {
 }
 
 export default function AgentTasksPage() {
-  return <AppShell requireAuth><AgentTasksContent /></AppShell>;
+  return <AppShell requireAuth><AgentTasksRoleRouter /></AppShell>;
+}
+
+function AgentTasksRoleRouter() {
+  const { user } = useAuth();
+  const router = useRouter();
+  useEffect(() => {
+    if (user?.global_role === "TEACHER") router.replace("/teacher/agent");
+  }, [router, user]);
+  if (user?.global_role === "TEACHER") return <div className="teacher-route-transfer" role="status">教师账号不使用学生 Agent 任务，正在返回教师 Agent…</div>;
+  return <AgentTasksContent />;
 }

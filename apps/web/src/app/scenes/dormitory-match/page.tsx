@@ -3,6 +3,12 @@
 import Link from "next/link";
 import { Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/app/AppShell";
+import {
+  DORM_REQUIRED_TASK_STORAGE_KEY,
+  readCompetitionDemo,
+  updateCompetitionDemo,
+  type DormJourneyStatus,
+} from "@/lib/demoJourney";
 
 type DemoPhase = "intro" | "preferences" | "intent" | "waiting" | "negotiation" | "counter_proposal" | "proposal" | "no_consensus" | "withdrawn" | "confirmed";
 type PreferenceKey = "schedule" | "environment" | "communication" | "social";
@@ -64,8 +70,6 @@ const NEGOTIATION_STAGES = [
   { title: "协调可以谈判的差异", text: "围绕晚睡、耳机、灯光与公共区域规则形成可执行承诺。" },
   { title: "生成可供本人确认的室友组合", text: "整理推荐理由、共同基础与仍需入住后确认的事项。" },
 ];
-const REQUIRED_TASK_STORAGE_KEY = "campusagent:dorm-required-task";
-
 function importanceLabel(value: Importance) {
   return IMPORTANCE_OPTIONS.find((item) => item.value === value)?.label ?? value;
 }
@@ -83,7 +87,7 @@ function interpretPreference(text: string, importance: Importance) {
 }
 
 function phaseIndex(phase: DemoPhase, approved: boolean) {
-  if (approved) return 5;
+  if (approved) return 6;
   if (phase === "intro" || phase === "preferences") return 0;
   if (phase === "intent") return 1;
   if (phase === "waiting") return 2;
@@ -132,6 +136,7 @@ function DormitoryMatchDemo() {
   const [supplementing, setSupplementing] = useState(false);
   const [supplementReview, setSupplementReview] = useState(false);
   const [approved, setApproved] = useState(false);
+  const [journeyHydrated, setJourneyHydrated] = useState(false);
 
   const current = phaseIndex(phase, approved);
   const validCustomRows = useMemo(() => customRows.filter((row) => row.text.trim()), [customRows]);
@@ -150,9 +155,34 @@ function DormitoryMatchDemo() {
   }, [counterProposalAcceptedAttempt, negotiationAttempt]);
 
   useEffect(() => {
-    const status = approved ? "COMPLETED" : phase === "intent" ? "WAITING_INTENT_CONFIRM" : phase === "waiting" ? "WAITING_MATCH" : phase === "negotiation" ? "NEGOTIATING" : phase === "counter_proposal" ? "ACTION_REQUIRED" : phase === "proposal" ? "CONFIRMING" : phase === "withdrawn" || phase === "no_consensus" ? "REMATCH_REQUIRED" : phase === "confirmed" ? "SCHOOL_REVIEW" : "WAITING_INPUT";
-    window.localStorage.setItem(REQUIRED_TASK_STORAGE_KEY, JSON.stringify({ status, updated_at: new Date().toISOString() }));
-  }, [approved, phase]);
+    const journey = readCompetitionDemo();
+    const demoRequested = new URLSearchParams(window.location.search).get("demo") === "on";
+    if (demoRequested) updateCompetitionDemo({ started: true });
+    if (journey.roomCreated || journey.dormStatus === "COMPLETED") {
+      setPhase("confirmed");
+      setApproved(true);
+    } else {
+      const phaseByStatus: Partial<Record<DormJourneyStatus, DemoPhase>> = {
+        WAITING_INTENT_CONFIRM: "intent",
+        WAITING_MATCH: "waiting",
+        NEGOTIATING: "negotiation",
+        ACTION_REQUIRED: "counter_proposal",
+        CONFIRMING: "proposal",
+        REMATCH_REQUIRED: "withdrawn",
+        SCHOOL_REVIEW: "confirmed",
+      };
+      const restoredPhase = phaseByStatus[journey.dormStatus];
+      if (restoredPhase) setPhase(restoredPhase);
+    }
+    setJourneyHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!journeyHydrated) return;
+    const status: DormJourneyStatus = approved ? "COMPLETED" : phase === "intent" ? "WAITING_INTENT_CONFIRM" : phase === "waiting" ? "WAITING_MATCH" : phase === "negotiation" ? "NEGOTIATING" : phase === "counter_proposal" ? "ACTION_REQUIRED" : phase === "proposal" ? "CONFIRMING" : phase === "withdrawn" || phase === "no_consensus" ? "REMATCH_REQUIRED" : phase === "confirmed" ? "SCHOOL_REVIEW" : "WAITING_INPUT";
+    window.localStorage.setItem(DORM_REQUIRED_TASK_STORAGE_KEY, JSON.stringify({ status, updated_at: new Date().toISOString() }));
+    updateCompetitionDemo({ started: true, dormStatus: status, roomCreated: approved });
+  }, [approved, journeyHydrated, phase]);
 
   useEffect(() => {
     if (phase !== "waiting") return;
@@ -218,6 +248,7 @@ function DormitoryMatchDemo() {
     setSupplementRows([]);
     setSupplementing(false);
     setSupplementReview(false);
+    updateCompetitionDemo({ dormStatus: "WAITING_INPUT", roomCreated: false });
   };
 
   const participantStates = [
@@ -228,7 +259,7 @@ function DormitoryMatchDemo() {
   ];
 
   return <section className="dorm-match-demo" aria-label="新生宿舍共识安排演示">
-    <header className="dorm-match-header"><Link href="/scenes" aria-label="返回协作空间">←</Link><div><span>信息科学技术学院 · 2026级新生</span><h1>新生宿舍共识安排</h1><small>表达需求 · 等待成员自主参加 · Agent 自动谈判 · 本人确认结果</small></div><div className="dorm-match-header-meta"><span><small>当前进度</small><strong>{current + 1}/6</strong></span><span><small>谈判次数</small><strong>{negotiationAttempt}/3</strong></span><em>演示模式</em></div></header>
+    <header className="dorm-match-header"><Link href="/scenes" aria-label="返回协作空间">←</Link><div><span>信息科学技术学院 · 2026级新生</span><h1>新生宿舍共识安排</h1><small>表达需求 · 等待成员自主参加 · Agent 自动谈判 · 本人确认结果</small></div><div className="dorm-match-header-meta"><span><small>当前进度</small><strong>{Math.min(current + 1, 6)}/6</strong></span><span><small>谈判次数</small><strong>{negotiationAttempt}/3</strong></span><em>演示模式</em></div></header>
 
     <div className="dorm-match-layout">
       <aside className="dorm-match-steps" aria-label="协作进度"><header><strong>室友匹配进度</strong><small>等待与谈判自动进行</small></header><ol>{PHASES.map((item, index) => <li key={item.title} className={index < current ? "is-done" : index === current ? "is-current" : ""}><span>{index < current ? "✓" : index + 1}</span><div><strong>{item.title}</strong><small>{index < current ? "已完成" : item.note}</small></div></li>)}</ol><section className="dorm-match-owner"><span>固定规则</span><strong>一个匹配会话最多谈判 3 次</strong><p>三次仍未形成所有成员都接受的组合，就结束本轮并重新匹配候选人。</p></section></aside>
@@ -254,7 +285,7 @@ function DormitoryMatchDemo() {
 
         {phase === "withdrawn" && <div className="dorm-no-consensus dorm-withdrawn"><span>✓</span><small>已按你的选择退出</small><h2>你已退出本轮室友匹配</h2><p>你的 Agent 已停止代表你参与谈判，也不会接受其他成员新增的共同生活条件。退出不影响其他同学继续协作。</p><section><article><strong>偏好仍由你保管</strong><p>已经确认的个人需求会保留在本次演示中，不会转交给新的候选人。</p></article><article><strong>本轮不再代表你</strong><p>其他 Agent 不会再收到你的表达，也不能把你加入最终室友组合。</p></article><article><strong>可以重新寻找</strong><p>需要时可以保留现有需求，重新匹配一组新的候选室友。</p></article></section></div>}
 
-        {phase === "confirmed" && <div className="dorm-match-proposal"><header><span>步骤 6 · 学校审核</span><h2>{approved ? "正式宿舍安排已确认" : "四位同学已互相确认"}</h2><p>{approved ? "学校住宿工作组已完成审核并分配东九 T207，寝室协作群已经建立。" : "室友组合已经获得所有成员确认，下一步由学校责任人审核必要住宿条件并安排具体寝室。"}</p></header><section className="dorm-proposal-summary"><div><span>{approved ? "✓" : "审"}</span><div><small>{approved ? "正式安排" : "等待责任人审核"}</small><strong>{approved ? "东九学生公寓 T207" : "Alice、陈同学、林同学、周同学"}</strong><p>{approved ? "安排编号 JNU-DORM-2026-0207" : "学校不能查看原始偏好与私人 Agent 数据"}</p></div></div><dl><div><dt>成员确认</dt><dd>4/4</dd></div><div><dt>谈判次数</dt><dd>{negotiationAttempt}/3</dd></div><div><dt>审核状态</dt><dd>{approved ? "已完成" : "待审核"}</dd></div></dl></section><aside className={`dorm-review-state${approved ? " is-approved" : ""}`}><span>{approved ? "✓" : "审"}</span><div><strong>{approved ? "学校审核已完成" : "重要决定仍由责任人确认"}</strong><p>{approved ? "寝室协作群已创建；后续调整仍需本人申请并由相应责任人处理。" : "住宿工作组只查看最终组合、必要住宿条件和审计记录，不读取任何人的私人思想。"}</p></div></aside></div>}
+        {phase === "confirmed" && <div className="dorm-match-proposal"><header><span>步骤 6 · 学校审核</span><h2>{approved ? "正式宿舍安排已确认" : "四位同学已互相确认"}</h2><p>{approved ? "学校住宿工作组已完成审核并分配东九 T207，寝室协作群已经建立。" : "室友组合已经获得所有成员确认，下一步由学校责任人审核必要住宿条件并安排具体寝室。"}</p></header><section className="dorm-proposal-summary"><div><span>{approved ? "✓" : "审"}</span><div><small>{approved ? "正式安排" : "等待责任人审核"}</small><strong>{approved ? "东九学生公寓 T207" : "Alice、陈同学、林同学、周同学"}</strong><p>{approved ? "安排编号 JNU-DORM-2026-0207" : "学校不能查看原始偏好与私人 Agent 数据"}</p></div></div><dl><div><dt>成员确认</dt><dd>4/4</dd></div><div><dt>谈判次数</dt><dd>{negotiationAttempt}/3</dd></div><div><dt>审核状态</dt><dd>{approved ? "已完成" : "待审核"}</dd></div></dl></section><aside className={`dorm-review-state${approved ? " is-approved" : ""}`}><span>{approved ? "✓" : "审"}</span><div><strong>{approved ? "学校审核已完成" : "重要决定仍由责任人确认"}</strong><p>{approved ? "寝室协作群已创建；后续调整仍需本人申请并由相应责任人处理。" : "住宿工作组只查看最终组合、必要住宿条件和审计记录，不读取任何人的私人思想。"}</p></div></aside>{approved && <section className="dorm-result-handoff"><div><span>比赛主线 · 结果回流</span><strong>东9 T207 已成为可信校园组织关系</strong><p>成员、寝室公约和后续服务入口已经同步；原始私人偏好仍只保留在个人授权范围内。</p></div><Link href="/organizations?demo=dorm">进入东9 T207 寝室群 <i>→</i></Link></section>}</div>}
       </main>
 
       <aside className="dorm-match-context"><section><header><span>我的参与</span><strong>{phase === "waiting" ? `${joinedCount}/4 已准备` : phase === "negotiation" ? `自动谈判 ${negotiationAttempt}/3` : phase === "counter_proposal" ? "谈判暂停 · 待决定" : phase === "withdrawn" ? "已退出本轮" : phase === "proposal" ? "等待本人决定" : phase === "intent" ? "待确认意图" : "自主参与"}</strong></header><div className="dorm-context-progress"><i style={{ width: `${Math.max(8, (current / 5) * 100)}%` }} /></div><dl><div><dt>本次目标</dt><dd>寻找合适室友</dd></div><div><dt>原始表达</dt><dd>仅本人可见</dd></div><div><dt>硬性条件</dt><dd>不可被 Agent 让步</dd></div><div><dt>最终组合</dt><dd>所有成员确认</dd></div></dl></section><section className="dorm-context-agent"><header><span>CA</span><div><small>我的个人 Agent</small><strong>代表表达，不替我选择</strong></div></header><p>{phase === "waiting" ? "你可以离开页面，我会在其他成员准备完成后自动开始。" : phase === "negotiation" ? "正在自动协商；遇到别人新增条件时，我会暂停并请你决定。" : phase === "counter_proposal" ? "谈判已经暂停；未经你明确接受，我不会继续参加。" : phase === "withdrawn" ? "我已停止代表你参与本轮谈判。" : phase === "proposal" ? "如果结果不满意，可以逐条补充需求后重新谈判。" : "我会逐条理解你的需求，并在行动前请你确认。"}</p></section><section className="dorm-context-privacy"><span>协商边界</span><strong>敏感数据严格分域</strong><ul><li>不读取私人 Agent 对话</li><li>不使用心理健康信息</li><li>不生成性格评价或排名</li><li>硬性条件不进入折中谈判</li></ul><button type="button">查看本次授权范围</button></section><section className="dorm-context-help"><span>不想继续自动匹配？</span><strong>随时可以转人工</strong><p>特殊住宿需求无需向候选同学公开，可单独联系学院住宿工作组。</p><button type="button">申请人工协助</button></section></aside>
@@ -271,7 +302,7 @@ function DormitoryMatchDemo() {
       {phase === "no_consensus" && <><button type="button" onClick={() => setPhase("preferences")}>调整需求</button><button className="is-primary" type="button" onClick={restartMatch}>保留需求，重新开启匹配 <span>→</span></button></>}
       {phase === "withdrawn" && <><Link className="dorm-action-link" href="/scenes">返回协作空间</Link><button className="is-primary" type="button" onClick={restartMatch}>保留需求，匹配其他候选 <span>→</span></button></>}
       {phase === "confirmed" && !approved && <button className="is-primary" type="button" onClick={() => setApproved(true)}>模拟学校审核 <span>→</span></button>}
-      {approved && <button type="button" onClick={resetDemo}>重新体验演示</button>}
+      {approved && <><Link className="dorm-action-link" href="/">返回主线首页</Link><Link className="dorm-action-link is-primary" href="/organizations?demo=dorm">进入寝室群 <span>→</span></Link><button type="button" onClick={resetDemo}>重置宿舍演示</button></>}
     </div></footer>
   </section>;
 }

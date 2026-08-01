@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vendor/
+.three-build/
+.env
+config/models.yaml
+data/*.db
+data/*.db-*
+uvicorn.*.log

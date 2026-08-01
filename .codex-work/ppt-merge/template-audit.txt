@@ -1,0 +1,5 @@
+Visual source: CampusAgent-echo-v3.pptx, 9 slides, 1280x720.
+Reusable system: dark green title/closing slides; off-white content slides; teal, yellow and coral accents; Calibri family; generous margins; claim-led titles; flat diagrams.
+All source slides use slide-local elements on a common title-slide layout. No unresolved inherited placeholders were found in the inspection inventory.
+Insertion contract: retain every source slide and its visual hierarchy. Replace only the three inherited screenshot images on slides 7 and 8 with cropped product evidence from CampusAgent_PPT_v5.pdf. Preserve all text, shapes, page numbers, footer labels, colors and typography.
+Project truth source: repository README.md, docs/product/PROJECT_OVERVIEW.md, docs/product/MVP_SCOPE.md and implementation modules. The retained claims align with the current product: personal Agent ownership, explicit authorization, privacy-minimized collaboration, human confirmation and an auditable workflow.

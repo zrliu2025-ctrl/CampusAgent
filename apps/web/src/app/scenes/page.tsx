@@ -325,17 +325,26 @@ function ScenesContent() {
           <button className="scene-create-button" type="button" onClick={openCreate} disabled={!groups.length}><span>＋</span>创建协作</button>
         </header>
 
-        <section className={`scene-required-task${requiredTask.urgent ? " is-urgent" : ""}${requiredTask.complete ? " is-complete" : ""}`} aria-labelledby="required-dorm-title">
-          <header><span>学校要求完成</span><small>2026级新生 · 1 项必办</small></header>
-          <div className="scene-required-task-main">
-            <span className="scene-required-icon">舍<i>校</i></span>
-            <div className="scene-required-copy"><div><em>暨南大学住宿工作组发布</em><b>{requiredTask.label}</b></div><h2 id="required-dorm-title">新生宿舍共识安排</h2><p>{requiredTask.note}</p></div>
-            <div className="scene-required-progress" aria-label={`已进行到第 ${requiredTask.progress} 步，共 6 步`}><span><small>办理进度</small><strong>{requiredTask.progress}/6</strong></span><i><b style={{ width: `${requiredTask.progress / 6 * 100}%` }} /></i></div>
-            <dl><div><dt>截止时间</dt><dd>8月20日 18:00</dd></div><div><dt>参与原则</dt><dd>可退出单轮匹配</dd></div></dl>
-            <Link href="/scenes/dormitory-match">{requiredTask.action}<span>→</span></Link>
-          </div>
-          <footer><span>必办的是完成住宿安排流程，不是强制接受某组室友。</span><b>退出一轮后任务仍保留，可重新匹配或申请人工协调</b></footer>
-        </section>
+        <div className="scene-priority-grid" aria-label="待办与邀请">
+          <section className={`scene-required-task${requiredTask.urgent ? " is-urgent" : ""}${requiredTask.complete ? " is-complete" : ""}`} aria-labelledby="required-dorm-title">
+            <header><span>学校要求完成</span><small>2026级新生 · 1 项必办</small></header>
+            <div className="scene-required-task-main">
+              <span className="scene-required-icon">舍<i>校</i></span>
+              <div className="scene-required-copy"><div><em>暨南大学住宿工作组发布</em><b>{requiredTask.label}</b></div><h2 id="required-dorm-title">新生宿舍共识安排</h2><p>{requiredTask.note}</p></div>
+              <div className="scene-required-progress" aria-label={`已进行到第 ${requiredTask.progress} 步，共 6 步`}><span><small>办理进度</small><strong>{requiredTask.progress}/6</strong></span><i><b style={{ width: `${requiredTask.progress / 6 * 100}%` }} /></i></div>
+              <dl><div><dt>截止时间</dt><dd>8月20日 18:00</dd></div><div><dt>参与原则</dt><dd>可退出单轮匹配</dd></div></dl>
+              <Link href="/scenes/dormitory-match">{requiredTask.action}<span>→</span></Link>
+            </div>
+            <footer><span>完成住宿安排流程，不代表必须接受某组室友。</span><b>可重新匹配或申请人工协调</b></footer>
+          </section>
+
+          <section className="scene-voice-invite" aria-labelledby="scene-voice-invite-title">
+            <span className="scene-voice-invite-icon">声<i>Agent</i></span>
+            <div><small>班级邀请 · 待你确认</small><h2 id="scene-voice-invite-title">Agent心声洽谈会</h2><p>匿名表达真实需求，是否参加由你决定。</p></div>
+            <dl><div><dt>确认截止</dt><dd>今天 17:30</dd></div><div><dt>已确认</dt><dd>23 / 42</dd></div></dl>
+            <Link href="/scenes/voice-meeting">查看邀请 <span>→</span></Link>
+          </section>
+        </div>
 
         <div className="scene-hub-body">
           <aside className="scene-category-nav scene-group-nav" aria-label="我加入的群体">
@@ -388,6 +397,7 @@ function ScenesContent() {
         </div>
         <footer><small>{createStep === 1 && createTemplate.demo ? "交互式场景演示" : `第 ${createStep} 步，共4步`}</small><div>{createStep > 1 && <button type="button" onClick={() => setCreateStep((step) => step - 1)}>上一步</button>}<button className="is-primary" type="submit" disabled={creating || (!createTemplate.demo && !createGroupId)}>{creating ? "保存中…" : createStep === 1 && createTemplate.demo ? "打开演示" : createStep === 4 ? "创建为草稿" : "继续"}</button></div></footer>
       </form></div>}
+
     </>
   );
 }

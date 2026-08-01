@@ -87,3 +87,19 @@ export function AdminGuard({ children }: { children: ReactNode }) {
 
   return <>{children}</>;
 }
+
+export function TeacherGuard({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !user) router.push("/login");
+  }, [loading, router, user]);
+
+  if (loading) return <LoadingState message="正在进入教师工作台..." />;
+  if (!user) return <div style={{ padding: "var(--space-2xl)", textAlign: "center" }}>正在跳转到登录页...</div>;
+  if (user.global_role.toUpperCase() !== "TEACHER") {
+    return <div className="teacher-access-denied" role="alert"><span>!</span><strong>该页面仅对教师账号开放</strong><p>请使用教师校园身份登录。</p></div>;
+  }
+  return <>{children}</>;
+}
